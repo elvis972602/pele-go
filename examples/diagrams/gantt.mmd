@@ -1,0 +1,13 @@
+gantt
+  title Release plan
+  dateFormat YYYY-MM-DD
+  axisFormat %b %d
+  todayMarker off
+  section Design
+    API draft    :done, a1, 2025-03-03, 5d
+    Review       :done, a2, after a1, 3d
+  section Build
+    Parser       :active, b1, after a2, 7d
+    Renderer     :b2, after b1, 6d
+  section Ship
+    Release      :milestone, crit, after b2, 0d

@@ -1,0 +1,273 @@
+// Package pele renders Mermaid diagrams to SVG, or to a scene of vector
+// primitives. It is an unofficial port of Pele
+// (https://github.com/obsidianmd/pele).
+//
+// # Diagram types
+//
+// Diagram types must be registered before use. Importing package all registers
+// all of them:
+//
+//	import _ "github.com/elvis972602/pele-go/all"
+//
+// To include only some types, register them individually:
+//
+//	pele.Register(flowchart.Diagram, pie.Diagram)
+//
+// # Models
+//
+// Parse returns a Parsed diagram, which can be rendered several times. The type
+// of Parsed.Model is a pointer to the Model type of the diagram package, such as
+// *pie.Model. The package name is the DiagramType in lower case, except for:
+//
+//	TypeGitGraph       git
+//	TypeQuadrantChart  quadrant
+//
+// The model of a swimlane diagram is a *flowchart.Model.
+//
+// # Custom diagram types
+//
+// To modify a built-in type, copy its Diagram, replace Parse or Render, and
+// register the copy. The replacement can call the original function.
+//
+// To add a type, register a Diagram with a Detect function. Detect functions
+// are called in the order of registration, before the built-in keywords are
+// matched. Render only needs to return SVG.
+package pele
+
+import (
+	"slices"
+
+	"github.com/elvis972602/pele-go/core"
+	"github.com/elvis972602/pele-go/internal/engine"
+	"github.com/elvis972602/pele-go/internal/text"
+	"github.com/elvis972602/pele-go/scene"
+)
+
+// UpstreamVersion is the version of Pele that this package is a port of.
+const UpstreamVersion = "1.13.0"
+
+// Aliases for the types of package core.
+type (
+	// Options configures parsing and rendering.
+	Options = core.Options
+	// Config is a Mermaid configuration.
+	Config = core.Config
+	// Parsed is a parsed diagram.
+	Parsed = core.Parsed
+	// LinkInfo describes a link in a diagram.
+	LinkInfo = core.LinkInfo
+	// DiagramType identifies a diagram type.
+	DiagramType = core.DiagramType
+	// MermaidType is the name that Mermaid uses for a diagram type.
+	MermaidType = core.MermaidType
+	// Error describes a problem with the source of a diagram.
+	Error = core.Error
+	// ErrorCode classifies an Error.
+	ErrorCode = core.ErrorCode
+	// TextMeasurer measures text for layout.
+	TextMeasurer = core.TextMeasurer
+	// MonospacePart identifies diagram text that can use the monospace font.
+	MonospacePart = core.MonospacePart
+	// IconResolver returns the markup of an icon.
+	IconResolver = core.IconResolver
+	// MathResolver typesets a TeX formula.
+	MathResolver = core.MathResolver
+	// MathMarkup is a typeset formula.
+	MathMarkup = core.MathMarkup
+	// Diagram implements a diagram type.
+	Diagram = core.Diagram
+	// ParseInput is the input of Diagram.Parse.
+	ParseInput = core.ParseInput
+	// RenderInput is the input of Diagram.Render.
+	RenderInput = core.RenderInput
+	// Rendered is the output of Diagram.Render.
+	Rendered = core.Rendered
+	// Palette contains the series colors of a diagram.
+	Palette = core.Palette
+)
+
+// Error codes.
+const (
+	ErrUnsupportedDiagram = core.ErrUnsupportedDiagram
+	ErrSyntax             = core.ErrSyntax
+	ErrSemantic           = core.ErrSemantic
+	ErrLimit              = core.ErrLimit
+)
+
+// Text styles passed to TextMeasurer.Width. They can be combined with |.
+const (
+	StyleBold      = core.StyleBold
+	StyleItalic    = core.StyleItalic
+	StyleMono      = core.StyleMono
+	StyleSub       = core.StyleSub // rendered at size / 1.2
+	StyleSup       = core.StyleSup // rendered at size / 1.2
+	StyleUnderline = core.StyleUnderline
+)
+
+// Values for Options.Monospace.
+const (
+	MonospaceMembers    = core.MonospaceMembers    // class members
+	MonospaceAttributes = core.MonospaceAttributes // entity attributes
+	MonospaceFiles      = core.MonospaceFiles      // names in tree views
+	MonospaceMessages   = core.MonospaceMessages   // sequence diagram messages
+)
+
+// Built-in diagram types.
+const (
+	TypeFlowchart     = core.TypeFlowchart
+	TypeSequence      = core.TypeSequence
+	TypeClass         = core.TypeClass
+	TypeState         = core.TypeState
+	TypeER            = core.TypeER
+	TypePie           = core.TypePie
+	TypeGantt         = core.TypeGantt
+	TypeGitGraph      = core.TypeGitGraph
+	TypeMindmap       = core.TypeMindmap
+	TypeTimeline      = core.TypeTimeline
+	TypeJourney       = core.TypeJourney
+	TypeXYChart       = core.TypeXYChart
+	TypeQuadrantChart = core.TypeQuadrantChart
+	TypeRequirement   = core.TypeRequirement
+	TypeC4            = core.TypeC4
+	TypeSankey        = core.TypeSankey
+	TypeBlock         = core.TypeBlock
+	TypePacket        = core.TypePacket
+	TypeKanban        = core.TypeKanban
+	TypeArchitecture  = core.TypeArchitecture
+	TypeRadar         = core.TypeRadar
+	TypeTreemap       = core.TypeTreemap
+	TypeInfo          = core.TypeInfo
+	TypeAgentflow     = core.TypeAgentflow
+	TypeUsecase       = core.TypeUsecase
+	TypeRailroad      = core.TypeRailroad
+	TypeTreeView      = core.TypeTreeView
+	TypeVenn          = core.TypeVenn
+	TypeCynefin       = core.TypeCynefin
+	TypeWardley       = core.TypeWardley
+	TypeSwimlane      = core.TypeSwimlane
+	TypeIshikawa      = core.TypeIshikawa
+	TypeEventmodeling = core.TypeEventmodeling
+)
+
+// Result is a rendered diagram. Width and Height are in pixels.
+type Result struct {
+	Type        DiagramType
+	MermaidType MermaidType
+	SVG         string
+	Width       int
+	Height      int
+	Links       []LinkInfo
+}
+
+// Scene decodes the SVG into a scene. If the SVG is not needed, RenderScene is
+// faster.
+func (r Result) Scene() (*scene.Scene, error) {
+	return scene.BuildFromSVG(r.SVG, scene.Meta{
+		Type:        string(r.Type),
+		MermaidType: string(r.MermaidType),
+		Width:       r.Width,
+		Height:      r.Height,
+		Links:       slices.Clone(r.Links),
+	})
+}
+
+// MetricsMeasurer is the default TextMeasurer. It uses the character widths of
+// Arial and does not depend on installed fonts.
+var MetricsMeasurer TextMeasurer = text.MetricsMeasurer
+
+// NewConfig returns an empty Config.
+func NewConfig() Config { return core.NewConfig() }
+
+// DecodeEntities decodes HTML entities and the encoded entity codes in
+// ParseInput.Source. The result is not escaped.
+func DecodeEntities(s string) string { return core.DecodeEntities(s) }
+
+// Register makes diagram types available to Parse and the Render functions. It
+// replaces types that are already registered. Later changes to a Diagram do not
+// affect the registered type.
+//
+// Register panics if Type, Parse or Render is not set, or if Detect is not set
+// for a type that is not built in.
+func Register(list ...*Diagram) { engine.Register(list...) }
+
+// Registered reports whether a diagram type is registered.
+func Registered(t DiagramType) bool { return engine.Registered(t) }
+
+// DetectType returns the diagram type of src, or "" if it is not recognized.
+func DetectType(src string) DiagramType { return engine.DetectType(src) }
+
+// Supports reports whether the diagram type of src is recognized and registered.
+func Supports(src string) bool { return engine.Supports(src) }
+
+// Parse parses a diagram, which can then be rendered several times. It uses the
+// Limit, MaxEdges and Config options.
+func Parse(src string, opts ...Options) (*Parsed, error) {
+	var o Options
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	return engine.Parse(src, o)
+}
+
+// Render renders a diagram to SVG. Errors in the source are of type *Error.
+func Render(src string, opts ...Options) (Result, error) {
+	var o Options
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	r, err := engine.Render(src, o)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{
+		Type:        r.Type,
+		MermaidType: r.MermaidType,
+		SVG:         r.SVG,
+		Width:       r.Width,
+		Height:      r.Height,
+		Links:       r.Links,
+	}, nil
+}
+
+// RenderParsed renders a parsed diagram to SVG.
+func RenderParsed(parsed *Parsed, opts ...Options) (Result, error) {
+	var o Options
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	r, err := engine.RenderModel(parsed, o)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{
+		Type:        r.Type,
+		MermaidType: r.MermaidType,
+		SVG:         r.SVG,
+		Width:       r.Width,
+		Height:      r.Height,
+		Links:       r.Links,
+	}, nil
+}
+
+// RenderScene renders a diagram to a scene.
+func RenderScene(src string, opts ...Options) (*scene.Scene, error) {
+	parsed, err := Parse(src, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return RenderParsedScene(parsed, opts...)
+}
+
+// RenderParsedScene renders a parsed diagram to a scene.
+func RenderParsedScene(parsed *Parsed, opts ...Options) (*scene.Scene, error) {
+	var o Options
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	r, err := engine.RenderDrawing(parsed, o)
+	if err != nil || r.Scene != nil {
+		return r.Scene, err
+	}
+	// Icons, formulas and custom diagram types can provide only SVG.
+	return scene.BuildFromSVG(r.SVG, scene.Meta{Type: string(r.Type), MermaidType: string(r.MermaidType), Width: r.Width, Height: r.Height, Links: slices.Clone(r.Links)})
+}

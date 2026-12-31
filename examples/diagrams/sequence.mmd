@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant D as Database
+  B->>S: POST /login
+  S->>D: Find user
+  D-->>S: User
+  alt valid password
+    S-->>B: 200, session cookie
+  else invalid password
+    S-->>B: 401
+  end

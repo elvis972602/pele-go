@@ -1,0 +1,16 @@
+classDiagram
+  class Shape {
+    <<interface>>
+    +Area() float64
+  }
+  class Circle {
+    +Radius float64
+    +Area() float64
+  }
+  class Rect {
+    +Width float64
+    +Height float64
+    +Area() float64
+  }
+  Shape <|.. Circle
+  Shape <|.. Rect

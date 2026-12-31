@@ -1,0 +1,10 @@
+flowchart LR
+  src[Mermaid text] --> parse(Parse)
+  parse --> model[(Model)]
+  subgraph render [Render]
+    layout[Layout] --> svg[SVG]
+    layout --> scene[Scene]
+  end
+  model --> layout
+  svg --> page([Web page])
+  scene --> canvas([Canvas or GUI])
