@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https:; base-uri 'none'; form-action 'none'">
+  <title>pele-go Playground</title>
+  <meta name="description" content="Render Mermaid diagrams to SVG in the browser with pele-go, compiled to WebAssembly.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="pele.wasm" as="fetch" crossorigin>
+  <script src="theme.js"></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icon.svg" alt="" width="28" height="28"><strong>pele-go</strong> Playground</h1>
+    <nav>
+      <button id="theme" class="quiet" type="button" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg class="icon sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg>
+        <svg class="icon moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z"/></svg>
+      </button>
+      <a class="quiet" href="https://github.com/elvis972602/pele-go">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="input" class="panel" aria-label="Source" data-view="mermaid">
+      <div class="toolbar">
+        <h2>Source</h2>
+        <div class="tabs" role="group" aria-label="Source language">
+          <button type="button" data-view="mermaid" aria-pressed="true">Mermaid</button>
+          <button type="button" data-view="css" aria-pressed="false">CSS</button>
+        </div>
+        <span class="space"></span>
+        <button id="examples" type="button" data-for="mermaid" aria-haspopup="menu" popovertarget="menu">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.25V2.75H9l3.5 3.5v7ZM9 2.75v3.5h3.5"/></svg>
+          Load example
+        </button>
+        <button id="reset" type="button" data-for="css" aria-label="Reset CSS" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v3.25h3.25M3.2 6.25A5.25 5.25 0 1 1 2.75 8.5"/></svg>
+          <span>Reset</span>
+        </button>
+        <button id="share" type="button" aria-label="Copy link">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.75 9.25a2.75 2.75 0 0 0 4 .1l1.9-1.9a2.75 2.75 0 0 0-3.9-3.9l-.75.75M9.25 6.75a2.75 2.75 0 0 0-4-.1l-1.9 1.9a2.75 2.75 0 0 0 3.9 3.9l.75-.75"/></svg>
+          <span>Copy link</span>
+        </button>
+      </div>
+      <div id="source" class="code" data-for="mermaid">
+        <pre aria-hidden="true"></pre>
+        <textarea aria-label="Mermaid source" aria-describedby="status" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <div id="css" class="code" data-for="css">
+        <pre aria-hidden="true"></pre>
+        <textarea aria-label="CSS of the diagram" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <ul id="diagnostics" aria-label="Problems"></ul>
+      <div class="status">
+        <span id="status" role="status" data-state="loading">Loading…</span>
+      </div>
+    </section>
+
+    <section id="output" class="panel" aria-label="Output" data-view="diagram">
+      <div class="toolbar">
+        <h2>Output</h2>
+        <div class="tabs" role="group" aria-label="Output format">
+          <button type="button" data-view="diagram" aria-pressed="true">Diagram</button>
+          <button type="button" data-view="svg" aria-pressed="false">SVG</button>
+        </div>
+        <span class="space"></span>
+        <button id="actual" type="button" data-for="diagram" aria-label="Actual size" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.75h3.75V6.5M13 3 9.25 6.75M6.5 13.25H2.75V9.5M3 13l3.75-3.75"/></svg>
+          <span>Actual size</span>
+        </button>
+        <button id="copy" type="button" data-for="svg" aria-label="Copy SVG" title="Copy the SVG as returned by pele-go, without added line breaks" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 6h7.25v7.25H6ZM3.75 10h-1V2.75H10v1"/></svg>
+          <span>Copy</span>
+        </button>
+        <button id="download" type="button" aria-label="Download SVG" title="Download the SVG with the CSS" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.25M5 7l3 3 3-3M3 13h10"/></svg>
+          <span>Download</span>
+        </button>
+      </div>
+      <div id="preview" data-for="diagram" role="region" aria-label="Diagram" tabindex="0"><div id="diagram"></div></div>
+      <div id="markup" class="code" data-for="svg" role="region" aria-label="SVG source" tabindex="0">
+        <pre></pre>
+      </div>
+      <div class="status">
+        <span id="size"></span>
+        <span id="time"></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="menu" role="menu" aria-label="Examples" popover>
+    <button type="button" role="menuitem" data-example="overview">Flowchart</button>
+    <button type="button" role="menuitem" data-example="sequence">Sequence diagram</button>
+    <button type="button" role="menuitem" data-example="class">Class diagram</button>
+    <button type="button" role="menuitem" data-example="gantt">Gantt chart</button>
+    <button type="button" role="menuitem" data-example="mindmap">Mindmap</button>
+    <button type="button" role="menuitem" data-example="git">Git graph</button>
+    <button type="button" role="menuitem" data-example="xychart">XY chart</button>
+  </div>
+
+  <footer>
+    Runs in your browser as WebAssembly. pele-go is an unofficial Go port of
+    <a href="https://github.com/obsidianmd/pele">Pele</a> and is not affiliated with Pele, Obsidian or Mermaid.
+    The icon is adapted from a drawing by <a href="https://github.com/egonelbre/gophers">Egon Elbre</a>. The
+    <a href="https://go.dev/blog/gopher">Go gopher</a> was designed by Renée French
+    (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+  </footer>
+</body>
+</html>

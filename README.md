@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="128" height="128" alt="">
+
 # pele-go
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/elvis972602/pele-go.svg)](https://pkg.go.dev/github.com/elvis972602/pele-go)
+
+</div>
 
 pele-go renders [Mermaid](https://mermaid.js.org) diagrams to SVG in pure Go. It needs no browser, JavaScript runtime or third-party module.
 
@@ -225,3 +231,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to test changes and compare the o
 ## License
 
 [MIT](LICENSE). pele-go is derived from Pele, Copyright (c) 2026 kepano. The origin of the test data is described in [`testdata`](testdata/README.md).
+
+The [icon](docs/images/icon.svg) is adapted from [a drawing by Egon Elbre](https://github.com/egonelbre/gophers/blob/master/vector/superhero/standing.svg) (CC0). The [Go gopher](https://go.dev/blog/gopher) was designed by Renée French and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

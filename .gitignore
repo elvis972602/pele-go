@@ -7,3 +7,6 @@
 *.out
 *.prof
 *.test
+
+# Output of examples/playground/build.sh
+/examples/playground/dist/

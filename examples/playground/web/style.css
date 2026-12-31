@@ -1,0 +1,561 @@
+/* The colors are from Flexoki (https://stephango.com/flexoki). */
+
+:root {
+  --page: #f2f0e5;
+  --panel: #fffcf0;
+  --raised: #f2f0e5;
+  --hover: #e6e4d9;
+  --line: #e6e4d9;
+  --strong-line: #cecdc3;
+  --text: #100f0f;
+  --muted: #6f6e69;
+  --faint: #b7b5ac;
+  --accent: #24837b;
+  --error: #af3029;
+  --error-background: #af302914;
+  --selection: #24837b33;
+  --keyword: #66800b;
+  --constant: #ad8301;
+  --name: #205ea6;
+  --label: #24837b;
+  --number: #bc5215;
+  --comment: #9f9d96;
+
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #100f0f;
+  --panel: #1c1b1a;
+  --raised: #282726;
+  --hover: #343331;
+  --line: #282726;
+  --strong-line: #403e3c;
+  --text: #cecdc3;
+  --muted: #878580;
+  --faint: #575653;
+  --accent: #3aa99f;
+  --error: #e8705f;
+  --error-background: #d14d411f;
+  --selection: #3aa99f40;
+  --keyword: #a0af54;
+  --constant: #dfb431;
+  --name: #66a0c8;
+  --label: #5abdac;
+  --number: #ec8b49;
+  --comment: #6f6e69;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scroll bars. The standard properties would disable the pseudo-elements. */
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: var(--strong-line) content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--faint);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--strong-line) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 8px;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header and footer */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px 14px 16px;
+}
+
+h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+h1 img {
+  margin-right: 4px;
+}
+
+h1 strong {
+  font-weight: 650;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+footer {
+  padding: 10px 16px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Controls */
+
+button,
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+button:hover:enabled,
+.quiet:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+header .quiet:hover {
+  background: var(--hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#theme {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+[data-theme="light"] .sun,
+[data-theme="dark"] .moon {
+  display: none;
+}
+
+#examples[aria-expanded="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+#menu {
+  position: absolute;
+  inset: auto;
+  min-width: 190px;
+  margin: 6px 0 0;
+  padding: 6px;
+  border: 1px solid var(--strong-line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 8px 28px #0003;
+}
+
+#menu button {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--text);
+}
+
+#menu button:hover,
+#menu button:focus {
+  outline: 0;
+  background: var(--hover);
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+}
+
+button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+/* Panels */
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.panel[data-view="mermaid"] [data-for="css"],
+.panel[data-view="css"] [data-for="mermaid"],
+.panel[data-view="diagram"] [data-for="svg"],
+.panel[data-view="svg"] [data-for="diagram"] {
+  display: none !important;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 50px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar h2 {
+  margin: 0 10px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.space {
+  flex: 1;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 42px;
+  padding: 11px 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+#time strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--faint);
+  vertical-align: 1px;
+}
+
+#status[data-state="valid"]::before {
+  background: var(--keyword);
+}
+
+#status[data-state="invalid"]::before {
+  background: var(--error);
+}
+
+#status[data-state="loading"]::before {
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* Text with line numbers. In an editor, a transparent text area covers the
+   highlighted text. Both have the size of the text, and .code scrolls. */
+
+.code {
+  --gutter: 52px;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding: 24px 24px 24px var(--gutter);
+}
+
+.code pre,
+.code textarea {
+  grid-area: 1 / 1;
+  min-width: 100%;
+  margin: 0;
+  padding: 18px 48px 64px var(--gutter);
+  border: 0;
+  font: 14px/24px var(--mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.code pre {
+  width: max-content;
+  counter-reset: line;
+}
+
+.code textarea {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--text);
+  resize: none;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+.code textarea::selection {
+  color: transparent;
+}
+
+.line {
+  position: relative;
+  height: 24px;
+}
+
+.line::before {
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  width: 34px;
+  color: var(--faint);
+  text-align: right;
+  counter-increment: line;
+  content: counter(line);
+}
+
+.line.invalid::before {
+  color: var(--error);
+}
+
+.keyword { color: var(--keyword); }
+.constant { color: var(--constant); }
+.name { color: var(--name); }
+.text, .string { color: var(--label); }
+.number { color: var(--number); }
+.punctuation { color: var(--muted); }
+.comment { color: var(--comment); }
+
+.marked {
+  background: var(--error-background);
+  text-decoration: underline wavy var(--error) 1px;
+  text-underline-offset: 4px;
+}
+
+/* Problems */
+
+#diagnostics {
+  max-height: 40%;
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+#diagnostics:empty {
+  display: none;
+}
+
+#diagnostics button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 12px;
+  width: 100%;
+  height: auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+
+#diagnostics button:disabled {
+  opacity: 1;
+}
+
+.position {
+  color: var(--error);
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  grid-column: 2;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-ligatures: none;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.suggestion {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+/* Preview */
+
+/* The containment keeps the CSS of the diagram inside the preview. */
+#preview {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow: auto;
+  contain: paint;
+}
+
+#diagram {
+  display: flex;
+  padding: 24px;
+}
+
+#preview:focus-visible,
+#markup:focus-visible {
+  outline-offset: -2px;
+}
+
+#preview.outdated,
+#markup.outdated {
+  opacity: 0.35;
+}
+
+/* In narrow panels, the labels of buttons with an icon are hidden, except for the
+   result of copying. */
+@media (max-width: 1080px) {
+  .toolbar h2,
+  .toolbar button:not(.done) .icon + span {
+    display: none;
+  }
+
+  .toolbar {
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 46dvh minmax(46dvh, auto);
+  }
+
+  /* Safari zooms in on text fields with a smaller font. */
+  .code pre,
+  .code textarea {
+    font-size: 16px;
+  }
+
+  #diagram {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

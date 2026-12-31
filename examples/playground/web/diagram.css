@@ -1,0 +1,26 @@
+/* Changes are applied to the diagram. The first
+   color is for the light theme, the second for
+   the dark theme. */
+
+.pele {
+  --pele-bg: light-dark(#fffcf0, #1c1b1a);
+  --pele-fg: light-dark(#100f0f, #cecdc3);
+  --pele-muted: light-dark(#6f6e69, #878580);
+  --pele-line: light-dark(#6f6e69, #878580);
+  --pele-surface: light-dark(#f2f0e5, #282726);
+  --pele-surface-alt: light-dark(#e6e4d9, #343331);
+  --pele-border: light-dark(#cecdc3, #403e3c);
+  --pele-accent: light-dark(#24837b, #3aa99f);
+  --pele-critical: light-dark(#af3029, #d14d41);
+  --pele-radius: 6px;
+  --pele-font: Arial, Helvetica, sans-serif;
+  --pele-font-mono: monospace;
+  --pele-series-1: light-dark(#24837b, #3aa99f);
+  --pele-series-2: light-dark(#bc5215, #da702c);
+  --pele-series-3: light-dark(#205ea6, #4385be);
+  --pele-series-4: light-dark(#ad8301, #d0a215);
+  --pele-series-5: light-dark(#5e409d, #8b7ec8);
+  --pele-series-6: light-dark(#66800b, #879a39);
+  --pele-series-7: light-dark(#a02f6f, #ce5d97);
+  --pele-series-8: light-dark(#af3029, #d14d41);
+}

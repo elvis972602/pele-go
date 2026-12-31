@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="128" height="128" alt="">
+
 # pele-go
 
 [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/elvis972602/pele-go.svg)](https://pkg.go.dev/github.com/elvis972602/pele-go)
+
+</div>
 
 pele-go 是纯 Go 实现的 [Mermaid](https://mermaid.js.org) 图表渲染库，输出 SVG。不需要浏览器、JavaScript 运行时或第三方模块。
 
@@ -193,3 +199,5 @@ pele.Register(&d)
 ## 许可证
 
 [MIT](LICENSE)。pele-go 衍生自 Pele，Copyright (c) 2026 kepano。测试数据的来源请参见 [`testdata`](testdata/README.md)。
+
+[图标](docs/images/icon.svg)改编自 [Egon Elbre 的作品](https://github.com/egonelbre/gophers/blob/master/vector/superhero/standing.svg)（CC0）。[Go gopher](https://go.dev/blog/gopher) 由 Renée French 设计，以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。

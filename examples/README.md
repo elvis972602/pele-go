@@ -4,6 +4,7 @@
 | --- | --- |
 | [`svg`](svg) | Command that converts a Mermaid file to SVG |
 | [`scene`](scene) | Command that draws a diagram on an HTML canvas, using the scene API |
+| [`playground`](playground) | Web page that renders Mermaid text in the browser, using WebAssembly |
 
 `diagrams` contains sample input files. Run the commands in the examples from the root of the repository.
 
