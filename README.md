@@ -10,7 +10,7 @@
 
 </div>
 
-pele-go renders [Mermaid](https://mermaid.js.org) diagrams to SVG in pure Go. It needs no browser, JavaScript runtime or third-party module.
+pele-go renders [Mermaid](https://mermaid.js.org) diagrams to SVG in pure Go. It needs no browser, JavaScript runtime or third-party module. Try it in the [playground](https://elvis972602.github.io/pele-go/), which runs in the browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">

@@ -10,7 +10,7 @@
 
 </div>
 
-pele-go 是純 Go 的 [Mermaid](https://mermaid.js.org) 圖表繪製套件，輸出 SVG。不需要瀏覽器、JavaScript 執行環境或第三方模組。
+pele-go 是純 Go 的 [Mermaid](https://mermaid.js.org) 圖表繪製套件，輸出 SVG。不需要瀏覽器、JavaScript 執行環境或第三方模組。可以在[線上試用頁](https://elvis972602.github.io/pele-go/)直接試用，所有計算都在瀏覽器中執行。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
