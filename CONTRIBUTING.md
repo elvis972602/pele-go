@@ -30,6 +30,12 @@ PELE_UPSTREAM=../pele go test ./internal/difftest -v
 
 Set `PELE_SEED` to a different number to test other inputs.
 
+On arm64, Go combines multiplications and additions, which can change the rounding. Turn this off to compare only the logic:
+
+```sh
+PELE_UPSTREAM=../pele go test -gcflags=all=-d=fmahash=qn ./internal/difftest -v
+```
+
 If you fix a difference from Pele, add a case to `testdata/regressions.json`. Generate the expected result with Pele:
 
 ```sh

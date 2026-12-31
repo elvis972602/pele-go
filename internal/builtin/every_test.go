@@ -57,7 +57,9 @@ var every = []*pele.Diagram{
 // The Parse and Render functions of all built-in types accept input that was not
 // created by pele.Parse, and return errors instead of panicking.
 func TestEveryDiagramStandsAlone(t *testing.T) {
+	// The golden files were generated at this time and in this time zone.
 	now := time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
+	zone := time.FixedZone("UTC+8", 8*60*60)
 	files, err := filepath.Glob("../../testdata/golden/*.json")
 	if err != nil {
 		t.Fatal(err)
@@ -90,7 +92,7 @@ func TestEveryDiagramStandsAlone(t *testing.T) {
 				t.Errorf("%s: %v\n%s", d.Type, err, src)
 				continue
 			}
-			got, err := d.Render(model, pele.RenderInput{Options: pele.Options{Now: &now}})
+			got, err := d.Render(model, pele.RenderInput{Options: pele.Options{Now: &now, Location: zone}})
 			if err != nil || got.SVG != e.SVG {
 				t.Errorf("%s draws differently (%v)\n%s", d.Type, err, src)
 			}

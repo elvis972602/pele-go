@@ -296,7 +296,9 @@ func renderGantt(parsed *Model, cfg core.Config, rc *types.RenderContext) (core.
 		if scale == 0 {
 			return left + plotWidth/2
 		}
-		return left + float64(ms-startMS)*scale
+		// The outer conversion prevents a fused multiply-add. Its rounding would
+		// often change the width of the diagram on arm64.
+		return left + float64(float64(ms-startMS)*scale)
 	}
 
 	tickHeight := jsmath.Round(tickSize * 1.75)

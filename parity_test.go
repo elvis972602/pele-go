@@ -27,7 +27,11 @@ type goldenCase struct {
 	SVG         string          `json:"svg"`
 }
 
-var goldenNow = time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
+// The golden files were generated at this time and in this time zone.
+var (
+	goldenNow  = time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)
+	goldenZone = time.FixedZone("UTC+8", 8*60*60)
+)
 
 // goldenCases returns the cases in testdata/golden by file name without extension.
 func goldenCases(tb testing.TB) map[string][]goldenCase {
@@ -68,7 +72,7 @@ func eachGolden(t *testing.T, test func(t *testing.T, tc goldenCase)) {
 // TestGoldenSVG compares the output with that of upstream Pele.
 func TestGoldenSVG(t *testing.T) {
 	eachGolden(t, func(t *testing.T, tc goldenCase) {
-		res, err := pele.Render(tc.Source, pele.Options{Now: &goldenNow})
+		res, err := pele.Render(tc.Source, pele.Options{Now: &goldenNow, Location: goldenZone})
 		if err != nil {
 			t.Fatalf("%v\nsource:\n%s", err, tc.Source)
 		}
@@ -93,7 +97,7 @@ func TestGoldenSVG(t *testing.T) {
 // that it is equal to the scene decoded from the SVG.
 func TestGoldenScene(t *testing.T) {
 	eachGolden(t, func(t *testing.T, tc goldenCase) {
-		opts := pele.Options{Now: &goldenNow}
+		opts := pele.Options{Now: &goldenNow, Location: goldenZone}
 		parsed, err := pele.Parse(tc.Source)
 		if err != nil {
 			t.Fatal(err)

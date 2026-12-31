@@ -210,6 +210,7 @@ The SVG is tested to be identical to that of Pele 1.13.0 for the 522 examples in
 - Error messages about invalid JSON have different wording.
 - Dates that do not match `dateFormat` are only accepted in common formats. Pele passes them to JavaScript's `Date`.
 - Internationalized domain names are converted without the full IDNA tables.
+- On platforms where Go uses fused multiply-add instructions, such as arm64, rounding can differ in rare cases, usually by 0.01 pixels.
 - The browser features of Pele, such as `mount` and zooming, are not included.
 
 The following are additions to Pele: scenes, tolerant parsing, new diagram types, and two layout options for flowcharts, which are off by default:
