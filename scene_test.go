@@ -2,11 +2,13 @@ package pele_test
 
 import (
 	"errors"
+	"math"
 	"reflect"
 	"strings"
 	"testing"
 
 	pele "github.com/elvis972602/pele-go"
+	"github.com/elvis972602/pele-go/scene"
 )
 
 func TestRenderParsedScene(t *testing.T) {
@@ -90,4 +92,21 @@ func TestSceneLimits(t *testing.T) {
 	if sc, err := pele.RenderParsedScene(nil); sc != nil || err == nil {
 		t.Fatal("nil parsed model should fail")
 	}
+}
+
+func TestSceneInvalidWidth(t *testing.T) {
+	sc, err := pele.RenderScene("flowchart\n subgraph s\n  a\n end\n style s fill:#000\n a --> b\n linkStyle 0 stroke-width:.")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var check func(nodes []*scene.Node)
+	check = func(nodes []*scene.Node) {
+		for _, n := range nodes {
+			if math.IsNaN(n.Paint.StrokeWidth) {
+				t.Errorf("the width of %+v is not a number", n)
+			}
+			check(n.Children)
+		}
+	}
+	check(sc.Root)
 }

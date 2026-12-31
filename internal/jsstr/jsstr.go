@@ -151,6 +151,42 @@ func UTF16ToByteOffset(s string, u16Off int) int {
 	return len(s)
 }
 
+// Quote returns s as a JSON string, as JSON.stringify does. Unlike
+// encoding/json, it does not escape HTML characters, U+2028 or U+2029.
+func Quote(s string) string {
+	const hex = "0123456789abcdef"
+	var b strings.Builder
+	b.Grow(len(s) + 2)
+	b.WriteByte('"')
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; c {
+		case '"', '\\':
+			b.WriteByte('\\')
+			b.WriteByte(c)
+		case '\b':
+			b.WriteString(`\b`)
+		case '\f':
+			b.WriteString(`\f`)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\r':
+			b.WriteString(`\r`)
+		case '\t':
+			b.WriteString(`\t`)
+		default:
+			if c < ' ' {
+				b.WriteString(`\u00`)
+				b.WriteByte(hex[c>>4])
+				b.WriteByte(hex[c&15])
+			} else {
+				b.WriteByte(c)
+			}
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
 // EncodeUTF16 encodes a string into UTF-16 code units.
 func EncodeUTF16(s string) []uint16 {
 	out := make([]uint16, 0, len(s))

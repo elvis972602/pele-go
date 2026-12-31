@@ -2,6 +2,7 @@ package agentflow
 
 import (
 	"github.com/elvis972602/pele-go/core"
+	"github.com/elvis972602/pele-go/internal/srcpos"
 )
 
 // LabelType is "text", "string" or "markdown".
@@ -167,4 +168,5 @@ type modelOptions struct {
 	Direction  string
 	LineOffset int
 	Source     string
+	Origin     *srcpos.Origin
 }

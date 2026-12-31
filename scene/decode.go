@@ -533,11 +533,13 @@ func parseFloatAttr(attrs []xml.Attr, name string) float64 {
 	return v
 }
 
+// parsePxFloat parses a length in pixels. NaN, which upstream writes for some
+// invalid widths, is not a length.
 func parsePxFloat(s string) (float64, bool) {
 	s = strings.TrimSpace(s)
 	s = strings.TrimSuffix(s, "px")
 	v, err := strconv.ParseFloat(s, 64)
-	return v, err == nil
+	return v, err == nil && !math.IsNaN(v)
 }
 
 func parsePoints(s string) []float64 {

@@ -1,6 +1,7 @@
 package pele_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -117,5 +118,23 @@ func TestTruncatedPreviews(t *testing.T) {
 	}
 	if !partial {
 		t.Error("no input has a partial preview")
+	}
+}
+
+func TestErrorPosition(t *testing.T) {
+	for _, tc := range []struct {
+		name, src    string
+		line, column int
+	}{
+		{"agentflow metadata", "---\ntitle: a\n---\nagentflow-beta\n a[\"中文%%{init: {}}%%\"]@{ shape: none }", 5, 23},
+		{"usecase JSON", "usecase-beta\njson P@{\n \"中😀\": x\n}", 3, 9},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := pele.Parse(tc.src)
+			var pe *pele.Error
+			if !errors.As(err, &pe) || pe.Line != tc.line || pe.Column != tc.column {
+				t.Errorf("the error is %+v", pe)
+			}
+		})
 	}
 }

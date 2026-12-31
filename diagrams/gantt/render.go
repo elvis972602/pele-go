@@ -471,7 +471,8 @@ func renderGantt(parsed *Model, cfg core.Config, rc *types.RenderContext) (core.
 	}
 
 	excluded := svg.NewLayer(rc)
-	if (len(model.Excludes) > 0 || len(model.Includes) > 0) && addDuration(time.UnixMilli(startMS).In(loc), 6, "y").UnixMilli() > stopMS {
+	limit, ok := addDuration(time.UnixMilli(startMS).In(loc), 6, "y")
+	if (len(model.Excludes) > 0 || len(model.Includes) > 0) && ok && limit.UnixMilli() > stopMS {
 		var from, to time.Time
 		hasRange := false
 		flush := func() {

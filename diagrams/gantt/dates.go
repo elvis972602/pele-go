@@ -95,32 +95,50 @@ func setCalendar(t time.Time, apply func(y int, m time.Month) (int, time.Month))
 	return time.Date(tmp.Year(), tmp.Month(), d, t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), t.Location())
 }
 
-// maxDate is the last time a JavaScript Date can hold, in milliseconds.
-const maxDate = 8.64e15
+const (
+	// maxDate is the last time a JavaScript Date can hold, in milliseconds.
+	maxDate = 8.64e15
+	// maxDays is the number of days between the first and the last such time.
+	maxDays = 2e8
+)
 
-func addDuration(t time.Time, amount float64, unit string) time.Time {
+// addDuration returns t plus amount, which is not negative. It reports false if
+// a JavaScript Date cannot hold the result.
+func addDuration(t time.Time, amount float64, unit string) (time.Time, bool) {
+	switch unit {
+	case "M", "y", "d", "w":
+		if !(amount <= maxDays) {
+			return t, false
+		}
+	}
+	var ms float64
 	switch unit {
 	case "M":
-		return setCalendar(t, func(y int, m time.Month) (int, time.Month) {
+		t = setCalendar(t, func(y int, m time.Month) (int, time.Month) {
 			return y, m + time.Month(int(amount))
 		})
 	case "y":
-		return setCalendar(t, func(y int, m time.Month) (int, time.Month) {
+		t = setCalendar(t, func(y int, m time.Month) (int, time.Month) {
 			return y + int(amount), m
 		})
 	case "d":
-		return addDays(t, int(math.Floor(amount+0.5)))
+		t = addDays(t, int(math.Floor(amount+0.5)))
 	case "w":
-		return addDays(t, int(math.Floor(7*amount+0.5)))
+		t = addDays(t, int(math.Floor(7*amount+0.5)))
 	case "h":
-		return t.Add(time.Duration(amount * float64(time.Hour)))
+		ms = amount * 3600000
 	case "m":
-		return t.Add(time.Duration(amount * float64(time.Minute)))
+		ms = amount * 60000
 	case "s":
-		return t.Add(time.Duration(amount * float64(time.Second)))
+		ms = amount * 1000
 	default:
-		return t.Add(time.Duration(amount * float64(time.Millisecond)))
+		ms = amount
 	}
+	end := float64(t.UnixMilli()) + ms
+	if !(end <= maxDate) {
+		return t, false
+	}
+	return time.UnixMilli(int64(end)).In(t.Location()), true
 }
 
 func weekThursday(t time.Time) time.Time {

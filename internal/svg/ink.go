@@ -62,19 +62,11 @@ func colorAmount(raw string, full float64) float64 {
 	if m == nil || (m[1] != "" && m[1] != "%") {
 		return math.NaN()
 	}
-	numStr := raw
-	if m[1] == "%" {
-		numStr = raw[:len(raw)-1]
-	}
-	v, err := strconv.ParseFloat(numStr, 64)
-	if err != nil {
-		return math.NaN()
-	}
 	denom := full
 	if m[1] == "%" {
 		denom = 100
 	}
-	return jsmath.Clamp(v/denom, 0, 1)
+	return jsmath.Clamp(jsstr.ParseFloat(raw)/denom, 0, 1)
 }
 
 func colorHue(raw string) float64 {
@@ -82,13 +74,8 @@ func colorHue(raw string) float64 {
 	if m == nil || m[1] == "%" {
 		return math.NaN()
 	}
-	unit := strings.ToLower(m[1])
-	numStr := raw[:len(raw)-len(m[1])]
-	n, err := strconv.ParseFloat(numStr, 64)
-	if err != nil {
-		return math.NaN()
-	}
-	switch unit {
+	n := jsstr.ParseFloat(raw)
+	switch strings.ToLower(m[1]) {
 	case "turn":
 		return n * 360
 	case "rad":

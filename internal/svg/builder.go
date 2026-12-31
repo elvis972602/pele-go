@@ -1,7 +1,6 @@
 package svg
 
 import (
-	"math"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -112,7 +111,7 @@ func EscText(s string) string {
 // Num formats a coordinate rounded to hundredths, matching upstream num().
 func Num(value float64) string {
 	n := jsmath.Round(value * 100)
-	if n == 0 || math.IsNaN(n) {
+	if n == 0 {
 		return "0"
 	}
 	if n > 0 && n < 1e11 {

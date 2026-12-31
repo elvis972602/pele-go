@@ -100,6 +100,8 @@ func tokenize(src string) tokens {
 		}
 		return 0
 	}
+	// advance moves p to e. Columns count UTF-16 code units. As in Jison, \r\n is
+	// one line break, and the column after a break stops at U+2028 or U+2029.
 	advance := func(e int) {
 		brk := -1
 		for k := p; k < e; k++ {
@@ -116,9 +118,13 @@ func tokenize(src string) tokens {
 			}
 		}
 		if brk < 0 {
-			col += e - p
+			col += jsstr.UTF16Len(src[p:e])
 		} else {
-			col = e - brk - 1
+			last := src[brk+1 : e]
+			if i := strings.IndexAny(last, "\u2028\u2029"); i >= 0 {
+				last = last[:i]
+			}
+			col = jsstr.UTF16Len(last)
 		}
 		p = e
 	}
@@ -130,29 +136,31 @@ func tokenize(src string) tokens {
 		advance(e)
 		out.locs = append(out.locs, line, col)
 	}
+	// emitFlat emits a token that contains no line break.
 	emitFlat := func(typ, e int) {
 		out.types = append(out.types, typ)
 		out.texts = append(out.texts, src[p:e])
 		out.starts = append(out.starts, p)
 		out.locs = append(out.locs, line, col)
-		col += e - p
+		col += jsstr.UTF16Len(src[p:e])
 		p = e
 		out.locs = append(out.locs, line, col)
 	}
+	// emitChars emits text that Jison matches one character at a time, so \r\n is
+	// two line breaks.
 	emitChars := func(typ, e int) {
 		out.types = append(out.types, typ)
 		out.texts = append(out.texts, src[p:e])
 		out.starts = append(out.starts, p)
 		out.locs = append(out.locs, line, col)
 		for k := p; k < e; k++ {
-			ch := src[k]
-			if ch == '\n' || ch == '\r' {
+			if src[k] == '\n' || src[k] == '\r' {
 				line++
 				col = 0
-			} else {
-				col++
+				p = k + 1
 			}
 		}
+		col += jsstr.UTF16Len(src[p:e])
 		p = e
 		out.locs = append(out.locs, line, col)
 	}

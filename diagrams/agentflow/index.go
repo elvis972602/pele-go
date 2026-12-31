@@ -26,6 +26,7 @@ var builtinSpec = builtin.Spec[*Model]{
 			Direction:  dir,
 			LineOffset: in.LineOffset,
 			Source:     in.Source,
+			Origin:     origin,
 			MaxEdges:   in.MaxEdges,
 		})
 		if in.Title != "" {

@@ -153,9 +153,7 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 				}
 			}
 			if v, ok := doc.Get("curve"); ok {
-				if s, ok := v.(string); ok {
-					edge.Interpolate = s
-				}
+				edge.Interpolate = common.CurveName(v)
 			}
 		}
 		return
@@ -248,23 +246,10 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 		vertex.Constraint = util.YamlString(v)
 	}
 	if v, ok := doc.Get("w"); ok && types.Truthy(v) {
-		vertex.AssetWidth = toNumber(v)
+		vertex.AssetWidth = util.YamlNumber(v)
 	}
 	if v, ok := doc.Get("h"); ok && types.Truthy(v) {
-		vertex.AssetHeight = toNumber(v)
-	}
-}
-
-func toNumber(v any) float64 {
-	switch x := v.(type) {
-	case float64:
-		return x
-	case int:
-		return float64(x)
-	case string:
-		return jsstr.ToNumber(x)
-	default:
-		return 0
+		vertex.AssetHeight = util.YamlNumber(v)
 	}
 }
 

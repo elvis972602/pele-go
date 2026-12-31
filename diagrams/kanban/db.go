@@ -1,12 +1,12 @@
 package kanban
 
 import (
-	"math"
 	"strings"
 
 	"github.com/elvis972602/pele-go/core"
 	"github.com/elvis972602/pele-go/internal/diagrams/common"
 	"github.com/elvis972602/pele-go/internal/perr"
+	"github.com/elvis972602/pele-go/internal/types"
 	"github.com/elvis972602/pele-go/internal/util"
 )
 
@@ -51,23 +51,6 @@ func (db outline) GetType(start, end string) int {
 	return common.OutlineGetType(start, end)
 }
 
-func yamlTruthy(v any) bool {
-	switch x := v.(type) {
-	case nil:
-		return false
-	case bool:
-		return x
-	case float64:
-		return x != 0 && !math.IsNaN(x)
-	case int:
-		return x != 0
-	case string:
-		return x != ""
-	default:
-		return true
-	}
-}
-
 func (db outline) AddNode(level int, id, descr string, _ int, shapeData string, hasShapeData bool) {
 	node := &Node{ID: id, Level: level, Label: descr}
 
@@ -82,25 +65,25 @@ func (db outline) AddNode(level int, id, descr string, _ int, shapeData string, 
 		}
 		// Mermaid throws a TypeError on metadata that is empty or not a mapping. Here it is ignored.
 		if m, ok := doc.(core.Config); ok && m != nil {
-			if v, ok := m.Get("shape"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("shape"); ok && types.Truthy(v) {
 				shape := util.YamlString(v)
 				if shape != strings.ToLower(shape) || strings.ContainsRune(shape, '_') {
 					perr.Throw(perr.Of("kanban", perr.New("No such shape: "+shape+". Shape names should be lowercase.", core.ErrSemantic)))
 				}
 			}
-			if v, ok := m.Get("label"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("label"); ok && types.Truthy(v) {
 				node.Label = util.YamlString(v)
 			}
-			if v, ok := m.Get("icon"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("icon"); ok && types.Truthy(v) {
 				node.Icon = util.YamlString(v)
 			}
-			if v, ok := m.Get("assigned"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("assigned"); ok && types.Truthy(v) {
 				node.Assigned = util.YamlString(v)
 			}
-			if v, ok := m.Get("ticket"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("ticket"); ok && types.Truthy(v) {
 				node.Ticket = util.YamlString(v)
 			}
-			if v, ok := m.Get("priority"); ok && yamlTruthy(v) {
+			if v, ok := m.Get("priority"); ok && types.Truthy(v) {
 				node.Priority = util.YamlString(v)
 			}
 		}

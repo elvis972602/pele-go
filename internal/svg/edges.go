@@ -661,8 +661,7 @@ func Casing(d, markers, line string, thick bool) string {
 	var attrs, style strings.Builder
 	if hasWidth {
 		if reCasingNum.MatchString(width) {
-			numPart := strings.TrimSuffix(width, "px")
-			if v, err := strconv.ParseFloat(numPart, 64); err == nil && v != 1 {
+			if v := jsstr.ParseFloat(width); v != 1 {
 				attrs.WriteString(` stroke-width="` + Num(v+caseWidth) + `"`)
 			}
 		} else {

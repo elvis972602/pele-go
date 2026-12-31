@@ -326,29 +326,18 @@ var (
 				return -1
 			}
 			p++
-			for p < len(src) {
-				if strings.HasPrefix(src[p:], "---") {
-					end := p + 3
-					if end == len(src) {
-						return end
-					}
-					if src[end] == '\r' && end+1 < len(src) && src[end+1] == '\n' {
-						return end + 2
-					}
-					if src[end] == '\n' {
-						return end + 1
-					}
-					if jsstr.SpaceAt(src, end) > 0 {
-						return end
-					}
-				}
-				nl := strings.IndexByte(src[p:], '\n')
+			// The pattern of upstream prefers a later fence to one that follows
+			// immediately.
+			for q := p; ; {
+				nl := strings.IndexByte(src[q:], '\n')
 				if nl == -1 {
-					return -1
+					return fenceEnd(src, p)
 				}
-				p += nl + 1
+				q += nl + 1
+				if end := fenceEnd(src, q); end != -1 {
+					return end
+				}
 			}
-			return -1
 		},
 	}
 	TokDirective = &TokenType{
@@ -390,6 +379,25 @@ var (
 		Hidden:  true,
 	}
 )
+
+// fenceEnd returns the end of the front matter fence at src[at:], including its
+// line break, or -1 if there is none.
+func fenceEnd(src string, at int) int {
+	if !strings.HasPrefix(src[at:], "---") {
+		return -1
+	}
+	end := at + 3
+	rest := src[end:]
+	switch {
+	case strings.HasPrefix(rest, "\r\n"):
+		return end + 2
+	case strings.HasPrefix(rest, "\n"):
+		return end + 1
+	case rest == "" || jsstr.SpaceAt(rest, 0) > 0:
+		return end
+	}
+	return -1
+}
 
 func matchTitleWith(src string, at int, forbiddenNext *regexp.Regexp) int {
 	n := len(src)

@@ -146,15 +146,13 @@ func ResolveStyle(declarations []string) ResolvedStyle {
 		textCSS.WriteByte(';')
 	}
 	weight, _ := text.Get("font-weight")
-	wn, werr := strconv.ParseFloat(weight, 64)
-	bold := weight == "bold" || weight == "bolder" || (werr == nil && wn >= 600)
+	bold := weight == "bold" || weight == "bolder" || jsstr.ToNumber(weight) >= 600
 	fstyle, _ := text.Get("font-style")
 	italic := fstyle == "italic"
 	var fontSize float64
 	hasFontSize := false
 	if sizeStr, ok := text.Get("font-size"); ok && rePx.MatchString(sizeStr) {
-		numPart := strings.TrimSuffix(sizeStr, "px")
-		if px, err := strconv.ParseFloat(numPart, 64); err == nil && px > 0 && px <= 200 {
+		if px := jsstr.ParseFloat(sizeStr); px > 0 && px <= 200 {
 			fontSize = px
 			hasFontSize = true
 		}

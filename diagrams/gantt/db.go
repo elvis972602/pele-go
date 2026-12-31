@@ -44,11 +44,7 @@ func parseDuration(str string) (float64, string, bool) {
 	if m == nil {
 		return math.NaN(), "ms", false
 	}
-	v, err := strconv.ParseFloat(m[1], 64)
-	if err != nil {
-		return math.NaN(), "ms", false
-	}
-	return v, m[2], true
+	return jsstr.ParseFloat(m[1]), m[2], true
 }
 
 func mergeTokens(existing []string, txt string) []string {
@@ -410,11 +406,10 @@ func (db *Model) getEndDate(startTime time.Time, raw string) (time.Time, bool, e
 	if !valid {
 		return startTime, true, nil
 	}
-	end := addDuration(startTime, val, unit)
-	if end.UnixMilli() > maxDate {
-		return startTime, true, nil
+	if end, ok := addDuration(startTime, val, unit); ok {
+		return end, true, nil
 	}
-	return end, true, nil
+	return startTime, true, nil
 }
 
 func (db *Model) checkTaskDates(task *Task) error {

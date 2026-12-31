@@ -1,8 +1,10 @@
 package util
 
 import (
+	"cmp"
 	"errors"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -163,19 +165,11 @@ func yamlScalar(raw string) any {
 		if neg || s[0] == '+' {
 			body = s[1:]
 		}
-		base := 16
-		if body[1] == 'o' {
-			base = 8
-		} else if body[1] == 'b' {
-			base = 2
+		v := jsstr.ToNumber(body)
+		if neg {
+			return -v
 		}
-		if v, err := strconv.ParseUint(body[2:], base, 64); err == nil {
-			f := float64(v)
-			if neg {
-				return -f
-			}
-			return f
-		}
+		return v
 	}
 	if reYamlInf.MatchString(s) {
 		if s[0] == '-' {
@@ -798,7 +792,7 @@ func ParseYaml(src string) (any, error) {
 	return val, nil
 }
 
-// YamlString converts a any to string matching JS String(value).
+// YamlString matches String(v) for a parsed YAML value.
 func YamlString(v any) string {
 	switch x := v.(type) {
 	case nil:
@@ -814,7 +808,83 @@ func YamlString(v any) string {
 		return jsstr.FormatNumber(x)
 	case int:
 		return strconv.Itoa(x)
+	case []any:
+		parts := make([]string, len(x))
+		for i, item := range x {
+			if item != nil {
+				parts[i] = YamlString(item)
+			}
+		}
+		return strings.Join(parts, ",")
+	case *core.Map[string, any]:
+		return "[object Object]"
 	default:
 		return ""
 	}
+}
+
+// YamlNumber matches Number(v) for a parsed YAML value.
+func YamlNumber(v any) float64 {
+	switch x := v.(type) {
+	case nil:
+		return 0
+	case bool:
+		if x {
+			return 1
+		}
+		return 0
+	case float64:
+		return x
+	case int:
+		return float64(x)
+	default:
+		return jsstr.ToNumber(YamlString(v))
+	}
+}
+
+// YamlJSON matches JSON.stringify(v) for a parsed YAML value.
+func YamlJSON(v any) string {
+	switch x := v.(type) {
+	case string:
+		return jsstr.Quote(x)
+	case float64:
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return "null"
+		}
+	case []any:
+		parts := make([]string, len(x))
+		for i, item := range x {
+			parts[i] = YamlJSON(item)
+		}
+		return "[" + strings.Join(parts, ",") + "]"
+	case *core.Map[string, any]:
+		entries := propertyOrder(x.Entries())
+		parts := make([]string, len(entries))
+		for i, e := range entries {
+			parts[i] = jsstr.Quote(e.Key) + ":" + YamlJSON(e.Value)
+		}
+		return "{" + strings.Join(parts, ",") + "}"
+	}
+	return YamlString(v)
+}
+
+// propertyOrder returns entries in the order in which JavaScript lists the
+// properties of an object: array indexes in ascending order, then other keys in
+// insertion order.
+func propertyOrder(entries []core.Entry[string, any]) []core.Entry[string, any] {
+	out := slices.Clone(entries)
+	slices.SortStableFunc(out, func(a, b core.Entry[string, any]) int {
+		return cmp.Compare(arrayIndex(a.Key), arrayIndex(b.Key))
+	})
+	return out
+}
+
+// arrayIndex returns the array index that key stands for, or math.MaxUint32,
+// which is not an array index, if there is none.
+func arrayIndex(key string) uint64 {
+	n, err := strconv.ParseUint(key, 10, 32)
+	if err != nil || strconv.FormatUint(n, 10) != key {
+		return math.MaxUint32
+	}
+	return n
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/elvis972602/pele-go/core"
 	"github.com/elvis972602/pele-go/internal/entity"
+	"github.com/elvis972602/pele-go/internal/jsstr"
 	"github.com/elvis972602/pele-go/internal/perr"
 )
 
@@ -296,23 +297,21 @@ func extractPropertyOrder(src string) (map[string][]string, int, bool) {
 	}
 }
 
+// jsonLocationAt returns the position of offset in src, which starts at line and
+// col. Columns count UTF-16 code units.
 func jsonLocationAt(src string, offset, line, col int) (int, int) {
 	end := min(max(offset, 0), len(src))
-	for i := 0; i < end; i++ {
-		c := src[i]
-		if c == '\r' {
-			line++
-			col = 1
-		} else if c == '\n' {
-			if i == 0 || src[i-1] != '\r' {
+	from := 0
+	for i := range end {
+		if src[i] == '\r' || src[i] == '\n' {
+			if src[i] == '\r' || i == 0 || src[i-1] != '\r' {
 				line++
-				col = 1
 			}
-		} else {
-			col++
+			col = 1
+			from = i + 1
 		}
 	}
-	return line, col
+	return line, col + jsstr.UTF16Len(src[from:end])
 }
 
 func jsonError(msg string, line, col int) *core.Error {

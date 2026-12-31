@@ -6,8 +6,11 @@ import (
 	"strings"
 
 	"github.com/elvis972602/pele-go/core"
+	"github.com/elvis972602/pele-go/internal/diagrams/common"
 	"github.com/elvis972602/pele-go/internal/jsstr"
 	"github.com/elvis972602/pele-go/internal/perr"
+	"github.com/elvis972602/pele-go/internal/srcpos"
+	"github.com/elvis972602/pele-go/internal/types"
 	"github.com/elvis972602/pele-go/internal/util"
 )
 
@@ -78,12 +81,11 @@ func metaGet(m Metadata, key string) (any, bool) {
 	return m.Get(key)
 }
 
+// metaString returns the value of key if it is a string.
 func metaString(m Metadata, key string) string {
-	v, ok := metaGet(m, key)
-	if !ok {
-		return ""
-	}
-	return util.YamlString(v)
+	v, _ := metaGet(m, key)
+	s, _ := v.(string)
+	return s
 }
 
 var (
@@ -253,11 +255,24 @@ func (db *Model) parseMetadata(id, source string, loc *loc) any {
 	return stripProtoKeys(parsed)
 }
 
+// errorAt returns the line and column of loc in the original source.
 func (db *Model) errorAt(loc *loc) (int, int) {
 	if loc == nil {
 		return 0, 0
 	}
-	return loc.FirstLine + db.LineOffset, loc.FirstColumn + 1
+	src := db.opts.Source
+	start := 0
+	for line := 1; line < loc.FirstLine; line++ {
+		// The lexer also counts a lone \r as a line break. Past the last \n,
+		// upstream continues from the start of the source.
+		if i := strings.IndexByte(src[start:], '\n'); i >= 0 {
+			start += i + 1
+		} else {
+			start = 0
+		}
+	}
+	at := srcpos.Locate(db.opts.Origin, src, start+jsstr.UTF16ToByteOffset(src[start:], loc.FirstColumn))
+	return at.Line, at.Column
 }
 
 func (db *Model) shapeError(msg string, loc *loc) *core.Error {
@@ -288,11 +303,11 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 		}
 	}
 
-	if sg, ok := db.subgraphLookup[id]; ok && doc != nil {
+	if sg, ok := db.subgraphLookup[id]; ok && types.Truthy(doc) {
 		sg.Metadata = mergeMetadata(sg.Metadata, doc)
 		return
 	}
-	if conn, ok := db.Connectors.Get(id); ok && doc != nil {
+	if conn, ok := db.Connectors.Get(id); ok && types.Truthy(doc) {
 		conn.Metadata = mergeMetadata(conn.Metadata, doc)
 		return
 	}
@@ -308,10 +323,10 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 				edge.Animation = v
 			}
 			if v, ok := fields.Get("curve"); ok {
-				edge.Interpolate = util.YamlString(v)
+				edge.Interpolate = common.CurveName(v)
 			}
 		}
-		if doc != nil {
+		if types.Truthy(doc) {
 			edge.Metadata = mergeMetadata(edge.Metadata, doc)
 		}
 		return
@@ -345,19 +360,19 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 		v.Props[k] = val
 	}
 
-	if doc == nil {
+	if !types.Truthy(doc) {
 		return
 	}
 	v.Metadata = mergeMetadata(v.Metadata, doc)
 	if fields == nil {
 		return
 	}
-	if sv, ok := fields.Get("shape"); ok && sv != nil {
+	if sv, _ := fields.Get("shape"); types.Truthy(sv) {
 		shape, isStr := sv.(string)
 		if !isStr {
-			perr.Throw(db.shapeError(fmt.Sprintf("No such shape: %v.", sv), metadataLoc))
+			perr.Throw(db.shapeError(fmt.Sprintf("No such shape: %s.", util.YamlJSON(sv)), metadataLoc))
 		}
-		if authoredShape != "" && (authoredShape != strings.ToLower(authoredShape) || strings.ContainsRune(authoredShape, '_')) {
+		if authoredShape != strings.ToLower(authoredShape) || strings.ContainsRune(authoredShape, '_') {
 			perr.Throw(db.shapeError(fmt.Sprintf("No such shape: %s. Shape names should be lowercase.", authoredShape), metadataLoc))
 		}
 		if !isValidShape(shape) {
@@ -365,14 +380,10 @@ func (db *Model) addVertex(id string, textObj *flowText, typ string, style []str
 		}
 		v.Type = shape
 	}
-	if lv, ok := fields.Get("label"); ok && lv != nil {
-		s := util.YamlString(lv)
-		if s != "" {
-			v.Text = s
-			v.HasText = true
-			lt := metaString(fields, "labelType")
-			v.LabelType = normLabelType(lt)
-		}
+	if lv, _ := fields.Get("label"); types.Truthy(lv) {
+		v.Text = util.YamlString(lv)
+		v.HasText = true
+		v.LabelType = normLabelType(metaString(fields, "labelType"))
 	}
 }
 

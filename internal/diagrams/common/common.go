@@ -10,7 +10,22 @@ import (
 	"github.com/elvis972602/pele-go/internal/svg"
 	"github.com/elvis972602/pele-go/internal/text"
 	"github.com/elvis972602/pele-go/internal/types"
+	"github.com/elvis972602/pele-go/internal/util"
 )
+
+// CurveName returns the interpolation that the curve property v of an edge
+// selects, or "" for the default. Upstream compares v with the curve names, so
+// a list or number overrides the default without selecting a named curve. It is
+// returned as JSON, which is never a curve name.
+func CurveName(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	if !types.Truthy(v) {
+		return ""
+	}
+	return util.YamlJSON(v)
+}
 
 // WordAt reports whether lowercase word matches src at byte offset at (ASCII case-insensitive).
 func WordAt(src string, at int, word string) bool {
