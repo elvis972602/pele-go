@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 const (
@@ -362,7 +363,7 @@ func timeFormat(specifier string, d time.Time) string {
 			from = i
 			break
 		}
-		c := specifier[i]
+		c, size := utf8.DecodeRuneInString(specifier[i:])
 		fill := "0"
 		hasPad := false
 		switch c {
@@ -382,18 +383,19 @@ func timeFormat(specifier string, d time.Time) string {
 				from = i
 				break
 			}
-			c = specifier[i]
+			c, size = utf8.DecodeRuneInString(specifier[i:])
 		} else if c == 'e' {
 			fill = " "
 		}
 		out.WriteString(directive(c, d, fill))
+		i += size - 1
 		from = i + 1
 	}
 	out.WriteString(specifier[from:])
 	return out.String()
 }
 
-func directive(c byte, d time.Time, p string) string {
+func directive(c rune, d time.Time, p string) string {
 	switch c {
 	case 'a':
 		return weekdayFullNames[d.Weekday()][:3]
