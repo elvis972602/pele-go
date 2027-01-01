@@ -176,3 +176,40 @@ func TestGoldenThemeValues(t *testing.T) {
 		}
 	})
 }
+
+// FuzzTheme checks that themes do not break the markup, for any color and source.
+func FuzzTheme(f *testing.F) {
+	for _, cases := range goldenCases(f) {
+		f.Add(cases[0].Source, "#abcdef")
+	}
+	f.Add(themed, "rgb(1 2 3 / 50%)")
+	f.Add(themed, "color-mix(in srgb, var(--a, red) 20%, blue)")
+	f.Add("---\nconfig:\n  themeVariables:\n    pie1: var(--pele-series-2)\n    pie2: var(--pele-series-1)\n---\npie\n \"a\": 1\n \"b\": 2", "red")
+	f.Add("flowchart LR\n A\n style A fill:var(--x,var(--pele-fg)),stroke:color-mix(in srgb,red,var(--y))", "red")
+	f.Fuzz(func(t *testing.T, src, color string) {
+		opts := pele.Options{Now: &goldenNow, Location: goldenZone}
+		plain, err := pele.Render(src, opts)
+		if err != nil || wellFormed(plain.SVG) != nil {
+			return
+		}
+		theme := &pele.Theme{Foreground: color, Surface: color, Series: [8]string{1: color}}
+		for _, set := range []pele.Options{
+			{Theme: theme},
+			{Theme: theme, DarkTheme: theme},
+			{Theme: theme, Colors: pele.ColorValues},
+			{Colors: pele.ColorValues},
+		} {
+			set.Now, set.Location = opts.Now, opts.Location
+			r, err := pele.Render(src, set)
+			if err != nil {
+				continue // invalid color or output limit
+			}
+			if err := wellFormed(r.SVG); err != nil {
+				t.Fatalf("%v\n%s", err, r.SVG)
+			}
+			if r.Width != plain.Width || r.Height != plain.Height {
+				t.Fatal("the theme changed the layout")
+			}
+		}
+	})
+}

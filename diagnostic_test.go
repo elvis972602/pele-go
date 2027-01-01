@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	pele "github.com/elvis972602/pele-go"
 )
@@ -136,5 +137,69 @@ func TestErrorPosition(t *testing.T) {
 				t.Errorf("the error is %+v", pe)
 			}
 		})
+	}
+}
+
+// FuzzParseTolerant checks that recovery ends, and that the diagnostics agree with
+// the strict parser and refer to valid positions in the source.
+func FuzzParseTolerant(f *testing.F) {
+	for _, cases := range goldenCases(f) {
+		for _, tc := range cases[:min(3, len(cases))] {
+			src := strings.TrimSpace(tc.Source)
+			f.Add(src)
+			f.Add(src[:len(src)/2])
+			f.Add(src[:len(src)*3/4])
+		}
+	}
+	for _, src := range []string{
+		"flowchart TD\n A --> B\n X ] Y\n C --> D\n D -->",
+		"flowchart TD; A-->B; B-->; C-->D",
+		"flowchart TD\n A[中文\n C --> D",
+		"flowchart TD\n A --> B[\"未完成",
+		"flowchart TD\r\n subgraph grp\r\n A --> B",
+		"---\ntitle: Test\n---\n%% comment\nflowchart TD\n A[#quot;👋] -->",
+		"classDiagram\n class A {\n +go()",
+		"sequenceDiagram\nA->>B: Hi\nB->>\nC->>D: ok",
+	} {
+		f.Add(src)
+	}
+	f.Fuzz(func(t *testing.T, src string) {
+		parsed, ds := pele.ParseTolerant(src)
+		_, err := pele.Parse(src)
+		if (err == nil) != (parsed != nil && len(ds) == 0) {
+			t.Fatalf("Parse returns %v, ParseTolerant returns a diagram: %v, diagnostics: %+v", err, parsed != nil, ds)
+		}
+		for _, d := range ds {
+			if d.Code == "" || d.Message == "" {
+				t.Errorf("incomplete diagnostic %+v", d)
+			}
+			if d.Range != nil {
+				checkRange(t, src, *d.Range)
+			}
+			if d.Fix != nil {
+				checkRange(t, src, d.Fix.Range)
+			}
+		}
+		if parsed == nil {
+			return
+		}
+		if _, err := pele.RenderParsedScene(parsed); err != nil {
+			pele.DiagnoseRender(src, err)
+		}
+	})
+}
+
+func checkRange(t *testing.T, src string, r pele.SourceRange) {
+	t.Helper()
+	if r.Start.Offset < 0 || r.Start.Offset > r.End.Offset || r.End.Offset > len(src) {
+		t.Fatalf("invalid range %+v", r)
+	}
+	for _, p := range []pele.Position{r.Start, r.End} {
+		if p.Line < 1 || p.Column < 1 {
+			t.Errorf("invalid position %+v", p)
+		}
+		if utf8.ValidString(src) && p.Offset < len(src) && !utf8.RuneStart(src[p.Offset]) {
+			t.Errorf("the offset %d is inside a character", p.Offset)
+		}
 	}
 }

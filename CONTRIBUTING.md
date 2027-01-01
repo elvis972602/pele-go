@@ -44,11 +44,16 @@ echo '{"source":"pie\n \"A\" : 1","options":{}}' |
   TZ=UTC node internal/difftest/upstream.mjs ../pele
 ```
 
-To search for inputs that cause a panic:
+To search for inputs that cause a panic or an endless loop, run one of the fuzz tests:
 
 ```sh
-go test -run '^$' -fuzz FuzzRender -fuzztime 1m .
+go test -run '^$' -fuzz FuzzRender -fuzztime 1m -fuzzminimizetime 10x .
+go test -run '^$' -fuzz FuzzParseTolerant -fuzztime 1m -fuzzminimizetime 10x .
+go test -run '^$' -fuzz FuzzTheme -fuzztime 1m -fuzzminimizetime 10x .
+go test -run '^$' -fuzz FuzzBuildFromSVG -fuzztime 1m -fuzzminimizetime 10x ./scene
 ```
+
+Go writes a failing input to `testdata/fuzz`. Add a test for it with the fix.
 
 ## License
 
