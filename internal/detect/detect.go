@@ -2,7 +2,6 @@ package detect
 
 import (
 	"regexp"
-	"slices"
 
 	"github.com/elvis972602/pele-go/core"
 	"github.com/elvis972602/pele-go/internal/jsstr"
@@ -65,9 +64,4 @@ func DetectDiagram(cleaned string) (types.Detected, bool) {
 		}
 	}
 	return types.Detected{}, false
-}
-
-// Known reports whether t is one of the types that DetectDiagram finds.
-func Known(t core.DiagramType) bool {
-	return slices.ContainsFunc(detectors, func(d detector) bool { return d.typ == t })
 }

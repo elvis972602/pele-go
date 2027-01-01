@@ -14,4 +14,7 @@ var (
 	State func(in any) **draw.State
 	// Diagram returns the field of a *core.Parsed, a **core.Diagram.
 	Diagram func(parsed any) any
+	// Lookup returns the *core.Diagram that a *core.Registry has for a type, and
+	// a []*core.Diagram with the registered diagrams that have a Detect function.
+	Lookup func(registry any, typ string) (diagram, extensions any)
 )

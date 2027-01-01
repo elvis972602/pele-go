@@ -65,6 +65,13 @@ func init() {
 }
 ```
 
+`Register` changes the default registry, which is shared by the whole program. To use a separate set of types, create a registry and pass it in the options. Package `diagrams` lists the built-in types without registering them:
+
+```go
+registry := pele.NewRegistry(diagrams.All()...)
+result, err := pele.Render(src, pele.Options{Registry: registry})
+```
+
 `Render` accepts optional [`Options`](https://pkg.go.dev/github.com/elvis972602/pele-go/core#Options), such as the available width, fonts, icons and limits. To render a diagram more than once, call `Parse` and pass the result to `RenderParsed`.
 
 To convert a file on the command line:

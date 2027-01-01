@@ -58,6 +58,10 @@ const (
 
 // Options configures parsing and rendering. The zero value uses the defaults.
 type Options struct {
+	// Registry contains the diagram types that can be detected and parsed. The
+	// default is DefaultRegistry. Rendering a Parsed diagram does not use it.
+	Registry *Registry
+
 	// Measurer measures labels. The default uses the character widths of Arial.
 	Measurer TextMeasurer
 	// FontFamily and FontFamilyMono are the CSS font families used unless

@@ -13,6 +13,12 @@
 //
 //	pele.Register(flowchart.Diagram, pie.Diagram)
 //
+// Register adds types to DefaultRegistry, which the whole program shares. To use
+// a separate set of types, create a Registry and pass it in Options:
+//
+//	registry := pele.NewRegistry(diagrams.All()...)
+//	result, err := pele.Render(src, pele.Options{Registry: registry})
+//
 // # Models
 //
 // Parse returns a Parsed diagram, which can be rendered several times. The type
@@ -74,6 +80,8 @@ type (
 	MathResolver = core.MathResolver
 	// MathMarkup is a typeset formula.
 	MathMarkup = core.MathMarkup
+	// Registry is a set of diagram types.
+	Registry = core.Registry
 	// Diagram implements a diagram type.
 	Diagram = core.Diagram
 	// ParseInput is the input of Diagram.Parse.
@@ -182,40 +190,53 @@ func NewConfig() Config { return core.NewConfig() }
 // ParseInput.Source. The result is not escaped.
 func DecodeEntities(s string) string { return core.DecodeEntities(s) }
 
-// Register makes diagram types available to Parse and the Render functions. It
-// replaces types that are already registered. Later changes to a Diagram do not
-// affect the registered type.
+// NewRegistry returns a registry that contains the given diagram types. It
+// panics in the same cases as Register.
+func NewRegistry(list ...*Diagram) *Registry { return core.NewRegistry(list...) }
+
+// DefaultRegistry returns the registry that is used if Options.Registry is not
+// set.
+func DefaultRegistry() *Registry { return core.DefaultRegistry() }
+
+// Register adds diagram types to DefaultRegistry. It replaces types that are
+// already registered. Later changes to a Diagram do not affect the registered
+// type.
 //
 // Register panics if Type, Parse or Render is not set, or if Detect is not set
 // for a type that is not built in.
-func Register(list ...*Diagram) { engine.Register(list...) }
+func Register(list ...*Diagram) { core.DefaultRegistry().Register(list...) }
 
-// Registered reports whether a diagram type is registered.
-func Registered(t DiagramType) bool { return engine.Registered(t) }
+// Registered reports whether a diagram type is registered in DefaultRegistry.
+func Registered(t DiagramType) bool { return core.DefaultRegistry().Registered(t) }
 
-// DetectType returns the diagram type of src, or "" if it is not recognized.
-func DetectType(src string) DiagramType { return engine.DetectType(src) }
+// DetectType returns the diagram type of src, or "" if it is not recognized. It
+// uses the Registry option.
+func DetectType(src string, opts ...Options) DiagramType {
+	return engine.DetectType(src, first(opts))
+}
 
 // Supports reports whether the diagram type of src is recognized and registered.
-func Supports(src string) bool { return engine.Supports(src) }
+// It uses the Registry option.
+func Supports(src string, opts ...Options) bool {
+	return engine.Supports(src, first(opts))
+}
+
+func first(opts []Options) Options {
+	if len(opts) > 0 {
+		return opts[0]
+	}
+	return Options{}
+}
 
 // Parse parses a diagram, which can then be rendered several times. It uses the
-// Limit, MaxEdges and Config options.
+// Registry, Limit, MaxEdges and Config options.
 func Parse(src string, opts ...Options) (*Parsed, error) {
-	var o Options
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-	return engine.Parse(src, o)
+	return engine.Parse(src, first(opts))
 }
 
 // Render renders a diagram to SVG. Errors in the source are of type *Error.
 func Render(src string, opts ...Options) (Result, error) {
-	var o Options
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-	r, err := engine.Render(src, o)
+	r, err := engine.Render(src, first(opts))
 	if err != nil {
 		return Result{}, err
 	}
@@ -231,11 +252,7 @@ func Render(src string, opts ...Options) (Result, error) {
 
 // RenderParsed renders a parsed diagram to SVG.
 func RenderParsed(parsed *Parsed, opts ...Options) (Result, error) {
-	var o Options
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-	r, err := engine.RenderModel(parsed, o)
+	r, err := engine.RenderModel(parsed, first(opts))
 	if err != nil {
 		return Result{}, err
 	}
@@ -260,11 +277,7 @@ func RenderScene(src string, opts ...Options) (*scene.Scene, error) {
 
 // RenderParsedScene renders a parsed diagram to a scene.
 func RenderParsedScene(parsed *Parsed, opts ...Options) (*scene.Scene, error) {
-	var o Options
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-	r, err := engine.RenderDrawing(parsed, o)
+	r, err := engine.RenderDrawing(parsed, first(opts))
 	if err != nil || r.Scene != nil {
 		return r.Scene, err
 	}

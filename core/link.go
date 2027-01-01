@@ -11,4 +11,7 @@ func init() {
 	link.Origin = func(in any) **srcpos.Origin { return &in.(*ParseInput).origin }
 	link.State = func(in any) **draw.State { return &in.(*RenderInput).state }
 	link.Diagram = func(parsed any) any { return &parsed.(*Parsed).diagram }
+	link.Lookup = func(registry any, typ string) (any, any) {
+		return registry.(*Registry).lookup(DiagramType(typ))
+	}
 }

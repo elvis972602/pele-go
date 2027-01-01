@@ -110,6 +110,13 @@ func DiagramOf(parsed *core.Parsed) *core.Diagram {
 	return *link.Diagram(parsed).(**core.Diagram)
 }
 
+// Lookup returns the Diagram that is registered for t, or nil, and the
+// registered diagrams that have a Detect function.
+func Lookup(r *core.Registry, t core.DiagramType) (*core.Diagram, []*core.Diagram) {
+	diagram, extensions := link.Lookup(r, string(t))
+	return diagram.(*core.Diagram), extensions.([]*core.Diagram)
+}
+
 // WithState returns a copy of in that uses state. The resolvers in Options are
 // wrapped to cache their results in state. A resolver that replaces one of them
 // is not cached there.

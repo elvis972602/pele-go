@@ -67,6 +67,13 @@ func init() {
 }
 ```
 
+`Register` 修改的是整個程式共用的預設 registry。需要獨立的一組類型時，可以建立自己的 registry，再透過選項傳入。套件 `diagrams` 會列出內建類型，但不會註冊：
+
+```go
+registry := pele.NewRegistry(diagrams.All()...)
+result, err := pele.Render(src, pele.Options{Registry: registry})
+```
+
 `Render` 可以傳入 [`Options`](https://pkg.go.dev/github.com/elvis972602/pele-go/core#Options)，設定可用寬度、字型、圖示和各種上限。同一張圖要繪製多次時，先呼叫 `Parse`，再把結果傳給 `RenderParsed`。
 
 在命令列轉換檔案：

@@ -60,7 +60,7 @@ func ParseTolerant(src string, opts ...Options) (*Parsed, []Diagnostic) {
 		if err == nil {
 			return parsed, diagnostics
 		}
-		d, fix := diagnose(work, err)
+		d, fix := diagnose(work, err, opts)
 		if d.Range != nil {
 			original := func(r SourceRange) SourceRange {
 				return sourceRange(src, srcpos.InputOffset(changes, r.Start.Offset), srcpos.InputOffset(changes, r.End.Offset))
@@ -91,15 +91,16 @@ func RenderPreview(src string, opts ...Options) (*scene.Scene, []Diagnostic) {
 	}
 	sc, err := RenderParsedScene(pm, opts...)
 	if err != nil {
-		return nil, append(ds, DiagnoseRender(src, err))
+		return nil, append(ds, DiagnoseRender(src, err, opts...))
 	}
 	return sc, ds
 }
 
 // DiagnoseRender converts an error returned by RenderParsed or
-// RenderParsedScene to a Diagnostic. src is the source of the parsed diagram.
-func DiagnoseRender(src string, err error) Diagnostic {
-	d, _ := diagnose(src, err)
+// RenderParsedScene to a Diagnostic. src is the source of the parsed diagram, and
+// opts are the options that it was parsed with.
+func DiagnoseRender(src string, err error, opts ...Options) Diagnostic {
+	d, _ := diagnose(src, err, opts)
 	return d
 }
 
@@ -149,7 +150,7 @@ func lineOffset(s string, line, col int) int {
 
 var unfinishedLink = regexp.MustCompile("([-=.]{2,}[>ox]?|~~~)([ \\t]*\\|[^|]*\\|)?[ \\t]*$")
 
-func diagnose(src string, err error) (Diagnostic, *TextEdit) {
+func diagnose(src string, err error, opts []Options) (Diagnostic, *TextEdit) {
 	d := Diagnostic{Code: ErrSemantic, Message: err.Error()}
 	var pe *Error
 	if !errors.As(err, &pe) {
@@ -225,7 +226,7 @@ func diagnose(src string, err error) (Diagnostic, *TextEdit) {
 		}
 	}
 	stmt := strings.TrimSpace(src[start:stop])
-	if stmt == "" || strings.TrimSpace(src[:start]) == "" || strings.HasPrefix(stmt, "%%") || strings.HasPrefix(stmt, "---") || DetectType(src[:start]) == "" {
+	if stmt == "" || strings.TrimSpace(src[:start]) == "" || strings.HasPrefix(stmt, "%%") || strings.HasPrefix(stmt, "---") || DetectType(src[:start], opts...) == "" {
 		return d, nil
 	}
 	d.Suggestion = "Check this statement against the diagram syntax."

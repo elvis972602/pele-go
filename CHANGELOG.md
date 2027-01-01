@@ -4,6 +4,11 @@ Notable changes to this project are documented in this file. The format is based
 
 ## [Unreleased]
 
+### Added
+
+- `Registry`, `NewRegistry`, `DefaultRegistry` and `Options.Registry`, for sets of diagram types that are independent of the default registry. `DetectType`, `Supports` and `DiagnoseRender` accept options.
+- Package `diagrams`, which lists the built-in diagram types.
+
 ### Fixed
 
 - A panic for architecture diagrams with a title that consists of a single quotation mark, such as `service a["]`.

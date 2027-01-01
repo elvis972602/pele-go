@@ -7,7 +7,7 @@ pele-go renders Mermaid diagrams to SVG. It is a Go port of [Pele](https://githu
 - `pele.go`, `diagnostic.go`: public API.
 - `core/`: public types. Package `pele` has aliases for them.
 - `diagrams/<type>/`: model, parser and renderer of each diagram type. The structure follows `src/diagrams/<type>/` in Pele.
-- `all/`: registers all diagram types.
+- `diagrams/diagrams.go`: list of all diagram types. `all/` registers them in the default registry.
 - `scene/`: vector representation of a rendered diagram.
 - `internal/engine/`: registration, parsing and rendering.
 - `internal/layout/`, `internal/svg/`, `internal/text/`: shared layout, SVG output and text measurement.

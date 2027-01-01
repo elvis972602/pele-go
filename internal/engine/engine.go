@@ -3,7 +3,6 @@ package engine
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"sync"
 
 	"github.com/elvis972602/pele-go/core"
@@ -27,58 +26,19 @@ const (
 	DefaultOutputLimit = 4_000_000
 )
 
-var (
-	regMu    sync.RWMutex
-	diagrams = make(map[core.DiagramType]*core.Diagram)
-	// extensions contains the registered diagrams that have a Detect function,
-	// in order of registration. The slice is replaced and never modified.
-	extensions []*core.Diagram
-)
-
-// Register makes one or more diagram types available to Parse and Render.
-func Register(list ...*core.Diagram) {
-	regMu.Lock()
-	defer regMu.Unlock()
-	for _, d := range list {
-		if d == nil {
-			panic("pele: Register of a nil diagram")
-		}
-		if d.Type == "" || d.Parse == nil || d.Render == nil {
-			panic(fmt.Sprintf("pele: diagram %q needs a Type, Parse and Render", d.Type))
-		}
-		if d.Detect == nil && !detect.Known(d.Type) {
-			panic(fmt.Sprintf("pele: diagram %q is not a built-in type and needs a Detect function", d.Type))
-		}
-		own := *d
-		diagrams[d.Type] = &own
-		same := func(e *core.Diagram) bool { return e.Type == own.Type }
-		next := slices.Clone(extensions)
-		if i := slices.IndexFunc(next, same); own.Detect == nil {
-			next = slices.DeleteFunc(next, same)
-		} else if i >= 0 {
-			next[i] = &own
-		} else {
-			next = append(next, &own)
-		}
-		extensions = next
+func registry(opts core.Options) *core.Registry {
+	if opts.Registry != nil {
+		return opts.Registry
 	}
-}
-
-// Registered reports whether a diagram type is registered.
-func Registered(t core.DiagramType) bool {
-	regMu.RLock()
-	defer regMu.RUnlock()
-	return diagrams[t] != nil
+	return core.DefaultRegistry()
 }
 
 // find detects the type of preprocessed text. The returned Diagram is nil if the
-// type is not registered.
-func find(text string) (types.Detected, *core.Diagram, bool) {
+// type is not registered in r.
+func find(r *core.Registry, text string) (types.Detected, *core.Diagram, bool) {
 	found, ok := detect.DetectDiagram(text)
-	regMu.RLock()
-	diagram, own := diagrams[found.Type], extensions
-	regMu.RUnlock()
-	for _, d := range own {
+	diagram, extensions := types.Lookup(r, found.Type)
+	for _, d := range extensions {
 		if d.Detect(text) {
 			if !ok || found.Type != d.Type {
 				found = types.Detected{Type: d.Type, MermaidType: core.MermaidType(d.Type)}
@@ -137,19 +97,19 @@ func makeOrigin(rawText, parsedText string, keepComments bool) *srcpos.Origin {
 }
 
 // DetectType returns the detected DiagramType for source, or empty string if unrecognized.
-func DetectType(src string) core.DiagramType {
+func DetectType(src string, opts core.Options) core.DiagramType {
 	pre, err := preprocess.Preprocess(src, nil)
 	if err != nil {
 		return ""
 	}
-	found, _, _ := find(pre.Text)
+	found, _, _ := find(registry(opts), pre.Text)
 	return found.Type
 }
 
 // Supports reports whether source is a recognized and registered diagram type.
-func Supports(src string) bool {
-	t := DetectType(src)
-	return t != "" && Registered(t)
+func Supports(src string, opts core.Options) bool {
+	t := DetectType(src, opts)
+	return t != "" && registry(opts).Registered(t)
 }
 
 // Parse parses diagram source text with optional limits and config overrides.
@@ -169,7 +129,7 @@ func Parse(src string, opts core.Options) (*core.Parsed, error) {
 	if err != nil {
 		return nil, err
 	}
-	found, diagram, ok := find(pre.Text)
+	found, diagram, ok := find(registry(opts), pre.Text)
 	if !ok {
 		return nil, perr.New("No diagram type detected for the given text.", core.ErrUnsupportedDiagram)
 	}

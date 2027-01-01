@@ -69,6 +69,16 @@ func ExampleRenderScene() {
 	// hit: B
 }
 
+// This example uses a registry that only supports pie charts.
+func ExampleNewRegistry() {
+	opts := pele.Options{Registry: pele.NewRegistry(pie.Diagram)}
+	fmt.Println(pele.Supports("pie", opts))
+	fmt.Println(pele.Supports("flowchart LR", opts))
+	// Output:
+	// true
+	// false
+}
+
 // This example changes the font size of all flowcharts.
 func ExampleRegister_wrap() {
 	const src = "flowchart LR\n  A --> B"
