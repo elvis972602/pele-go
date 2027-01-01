@@ -9,7 +9,7 @@ Include the diagram source, the options, and the expected and actual output. Che
 ## Making changes
 
 - The SVG output must match that of the Pele version in `pele.UpstreamVersion`. New behavior that differs from Pele must be optional and off by default.
-- Do not add dependencies. The module uses only the standard library.
+- Do not add dependencies. The root module uses only the standard library. Code that needs other modules belongs in a separate module, such as `fontmeasure`.
 - Code that is ported from Pele must keep JavaScript semantics. Use `jsstr.Regexp` instead of `regexp.MustCompile`, and the functions in `internal/jsstr` and `internal/util` for white space, numbers, UTF-16 offsets and URLs.
 - Do not edit the expected results in `testdata` to make a test pass. They are generated with Pele.
 
@@ -19,6 +19,7 @@ Include the diagram source, the options, and the expected and actual output. Che
 gofmt -l .
 go vet ./...
 go test ./...
+(cd fontmeasure && go vet ./... && go test ./...)
 ```
 
 Changes to parsing, layout or rendering should also be compared with Pele. This requires Node.js 22.15 or later:

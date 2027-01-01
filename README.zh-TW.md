@@ -149,7 +149,7 @@ go run github.com/elvis972602/pele-go/examples/svg@latest diagram.mmd > diagram.
 
 變數和 class 名稱與 Pele 相同，完整列表請見 Pele 的[主題文件](https://pele.run/theming)。SVG 當成圖片使用時，不會繼承網頁的變數，這時可以把樣式表嵌入 SVG，做法請見 [`examples/svg`](examples/svg)。不支援 CSS 變數的軟體無法正確顯示顏色。
 
-佈局之前會先測量文字寬度，預設使用 Arial 的字元寬度。使用其他字型時，請設定 `Options.FontFamily`，並用 `Options.Measurer` 提供該字型的測量方式。
+佈局之前會先測量文字寬度，預設使用 Arial 的字元寬度。使用其他字型時，請設定 `Options.FontFamily` 和 `Options.Measurer`。獨立的模組 [`fontmeasure`](fontmeasure) 可以測量 TrueType 和 OpenType 字型。
 
 ## Scene
 

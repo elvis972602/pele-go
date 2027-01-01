@@ -181,7 +181,7 @@ Colors and fonts are CSS variables. Set them on the SVG or on any element around
 
 The variables and class names are the same as in Pele and are listed in its [theming documentation](https://pele.run/theming). An SVG that is used as an image cannot inherit variables from the page. [`examples/svg`](examples/svg) shows how to embed a stylesheet for that case. Software without support for CSS variables does not display the colors correctly.
 
-Labels are measured before layout. The default measurer uses the character widths of Arial. For other fonts, set `Options.FontFamily` and an `Options.Measurer` that measures them.
+Labels are measured before layout. The default measurer uses the character widths of Arial. For other fonts, set `Options.FontFamily` and `Options.Measurer`. The separate module [`fontmeasure`](fontmeasure) provides a measurer for TrueType and OpenType fonts.
 
 ## Scenes
 
