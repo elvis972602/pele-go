@@ -1,7 +1,7 @@
-package theme
+package csscolor
 
-// namedColors contains the RGB values of the CSS color names.
-var namedColors = map[string]uint32{
+// names contains the RGB values of the CSS color names.
+var names = map[string]uint32{
 	"aliceblue":            0xf0f8ff,
 	"antiquewhite":         0xfaebd7,
 	"aqua":                 0x00ffff,

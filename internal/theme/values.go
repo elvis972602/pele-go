@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/elvis972602/pele-go/internal/csscolor"
 	"github.com/elvis972602/pele-go/internal/svg"
 )
 
@@ -322,14 +323,7 @@ func splitTop(s string, sep byte) []string {
 type color struct{ r, g, b, alpha float64 }
 
 func parseColor(s string) (color, bool) {
-	s = strings.ToLower(strings.TrimSpace(s))
-	if s == "transparent" {
-		return color{}, true
-	}
-	if rgb, ok := namedColors[s]; ok {
-		return color{float64(rgb>>16) / 255, float64(rgb>>8&0xff) / 255, float64(rgb&0xff) / 255, 1}, true
-	}
-	r, g, b, alpha, ok := svg.ParseColor(s)
+	r, g, b, alpha, ok := csscolor.Parse(s)
 	return color{r, g, b, alpha}, ok
 }
 

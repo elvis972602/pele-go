@@ -2,6 +2,12 @@
 
 Notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org). Before v1, minor versions can contain breaking changes.
 
+## [Unreleased]
+
+### Added
+
+- `scene.ParseColor`, which converts the CSS colors of a scene for programs that do not draw in a browser.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added
@@ -35,5 +41,6 @@ Initial release, based on Pele 1.13.0.
 - Optional flowchart layouts: `EnhancedLayout` and `Orthogonal`.
 - [Playground](https://elvis972602.github.io/pele-go/) that runs in the browser, using WebAssembly.
 
+[Unreleased]: https://github.com/elvis972602/pele-go/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/elvis972602/pele-go/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/elvis972602/pele-go/releases/tag/v0.1.0

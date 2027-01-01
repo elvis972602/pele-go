@@ -41,6 +41,10 @@ Without a theme, colors, font weights and fonts can refer to CSS variables, such
 | `--_w` | `--pele-bold-weight` | `bold` |
 | `--_fm` | `--pele-font-mono` | `monospace` |
 
+The outline of a subgraph title that is crossed by an edge is a mixture of two variables, such as `color-mix(in srgb,var(--_a) 50%,var(--_bg))`.
+
+Colors that are set in the source of a diagram are not changed, with or without a theme. They can be any CSS color, such as `grey` or `rgb(191, 223, 255)`. `scene.ParseColor` converts them to a `color.NRGBA`.
+
 Rectangles with `Paint.ThemeRadius` use the corner radius `--pele-radius`, which is 4 by default. `Scene.Series` contains series colors that are set by the diagram.
 
 ## Hit testing

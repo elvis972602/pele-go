@@ -2,11 +2,10 @@ package svg
 
 import (
 	"math"
-	"strconv"
 	"strings"
 	"sync"
 
-	"github.com/elvis972602/pele-go/internal/jsmath"
+	"github.com/elvis972602/pele-go/internal/csscolor"
 	"github.com/elvis972602/pele-go/internal/jsstr"
 )
 
@@ -37,11 +36,6 @@ var (
 var (
 	reInkFill      = jsstr.Regexp(`[";]fill:([^;"]*)`)
 	reInkOpacities = jsstr.Regexp(`[";](?:fill-)?opacity:([^;"]*)`)
-	reHexColor     = jsstr.Regexp(`(?i)^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$`)
-	reColorFunc    = jsstr.Regexp(`(?i)^(rgba?|hsla?)\(([^()]*)\)$`)
-	reColorNumber  = jsstr.Regexp(`(?i)^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(%|deg|grad|rad|turn)?$`)
-	reCommaSplit   = jsstr.Regexp(`\s*,\s*`)
-	reSpaceSplit   = jsstr.Regexp(`\s+`)
 )
 
 func linearize(c float64) float64 {
@@ -57,102 +51,11 @@ func luminance(r, g, b float64) float64 {
 
 var evenLuminance = math.Sqrt(1.05*(luminance(31.0/255.0, 31.0/255.0, 31.0/255.0)+0.05)) - 0.05
 
-func colorAmount(raw string, full float64) float64 {
-	m := reColorNumber.FindStringSubmatch(raw)
-	if m == nil || (m[1] != "" && m[1] != "%") {
-		return math.NaN()
-	}
-	denom := full
-	if m[1] == "%" {
-		denom = 100
-	}
-	return jsmath.Clamp(jsstr.ParseFloat(raw)/denom, 0, 1)
-}
-
-func colorHue(raw string) float64 {
-	m := reColorNumber.FindStringSubmatch(raw)
-	if m == nil || m[1] == "%" {
-		return math.NaN()
-	}
-	n := jsstr.ParseFloat(raw)
-	switch strings.ToLower(m[1]) {
-	case "turn":
-		return n * 360
-	case "rad":
-		return (n * 180) / math.Pi
-	case "grad":
-		return n * 0.9
-	default:
-		return n
-	}
-}
-
-func colorArgs(body string, hsl bool) []string {
-	legacy := strings.ContainsRune(body, ',')
-	var mainPart, alpha string
-	hasAlpha := false
-	if legacy {
-		mainPart = body
-	} else {
-		parts := strings.Split(body, "/")
-		if len(parts) > 2 {
-			return nil
-		}
-		mainPart = parts[0]
-		if len(parts) == 2 {
-			alpha = parts[1]
-			hasAlpha = true
-		}
-	}
-	trimmed := jsstr.Trim(mainPart)
-	var list []string
-	if legacy {
-		list = reCommaSplit.Split(trimmed, -1)
-		if len(list) < 3 || len(list) > 4 {
-			return nil
-		}
-	} else {
-		list = reSpaceSplit.Split(trimmed, -1)
-		if len(list) != 3 {
-			return nil
-		}
-	}
-	if hasAlpha {
-		list = append(list, jsstr.Trim(alpha))
-	}
-	if !legacy {
-		for i, c := range list {
-			if c == "none" {
-				list[i] = "0"
-			}
-		}
-		return list
-	}
-	start := 0
-	if hsl {
-		start = 1
-	}
-	percent := 0
-	for i := start; i < 3; i++ {
-		if strings.HasSuffix(list[i], "%") {
-			percent++
-		}
-	}
-	expected := 3
-	if hsl {
-		expected = 2
-	}
-	if percent == expected || (!hsl && percent == 0) {
-		return list
-	}
-	return nil
-}
-
 // PlainColor reports whether raw is a hex color, CSS named color, transparent, or currentColor.
 func PlainColor(raw string) bool {
 	value := strings.ToLower(jsstr.Trim(raw))
 	name := strings.ReplaceAll(value, "grey", "gray")
-	return reHexColor.MatchString(value) || darkColors()[name] || lightColors()[name] || value == "transparent" || value == "currentcolor"
+	return csscolor.IsHex(value) || darkColors()[name] || lightColors()[name] || value == "transparent" || value == "currentcolor"
 }
 
 func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
@@ -164,7 +67,7 @@ func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
 	if lightColors()[name] {
 		return 1, 1, true
 	}
-	r, g, b, alpha, ok := parseComponents(value)
+	r, g, b, alpha, ok := csscolor.Components(value)
 	lum = luminance(r, g, b)
 	if !ok || math.IsNaN(lum) {
 		return 0, 0, false
@@ -172,68 +75,10 @@ func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
 	return lum, alpha, true
 }
 
-// ParseColor returns the components of a hexadecimal, rgb() or hsl() color, from 0
-// to 1. It does not support color names.
-func ParseColor(raw string) (r, g, b, alpha float64, ok bool) {
-	return parseComponents(strings.ToLower(jsstr.Trim(raw)))
-}
-
-func parseComponents(value string) (r, g, b, alpha float64, ok bool) {
-	if reHexColor.MatchString(value) {
-		digits := value[1:]
-		if len(digits) < 6 {
-			var expanded strings.Builder
-			for i := 0; i < len(digits); i++ {
-				expanded.WriteByte(digits[i])
-				expanded.WriteByte(digits[i])
-			}
-			digits = expanded.String()
-		}
-		hexCh := func(i int) float64 {
-			v, _ := strconv.ParseUint(digits[2*i:2*i+2], 16, 8)
-			return float64(v) / 255.0
-		}
-		a := 1.0
-		if len(digits) == 8 {
-			a = hexCh(3)
-		}
-		return hexCh(0), hexCh(1), hexCh(2), a, true
-	}
-	fn := reColorFunc.FindStringSubmatch(value)
-	if fn == nil {
-		return 0, 0, 0, 0, false
-	}
-	hsl := strings.HasPrefix(fn[1], "hsl")
-	list := colorArgs(fn[2], hsl)
-	if list == nil {
-		return 0, 0, 0, 0, false
-	}
-	a := 1.0
-	if len(list) == 4 {
-		a = colorAmount(list[3], 1)
-	}
-	if !hsl {
-		r = colorAmount(list[0], 255)
-		g = colorAmount(list[1], 255)
-		b = colorAmount(list[2], 255)
-	} else {
-		h := math.Mod(math.Mod(colorHue(list[0]), 360)+360, 360) / 30
-		s := colorAmount(list[1], 100)
-		l := colorAmount(list[2], 100)
-		amp := s * math.Min(l, 1-l)
-		ch := func(k float64) float64 {
-			t := math.Mod(k+h, 12)
-			return l - amp*math.Max(-1, math.Min(t-3, math.Min(9-t, 1)))
-		}
-		r, g, b = ch(0), ch(8), ch(4)
-	}
-	return r, g, b, a, !math.IsNaN(r + g + b + a)
-}
-
 func shapeOpacity(shape string) float64 {
 	product := 1.0
 	for _, m := range reInkOpacities.FindAllStringSubmatch(shape, -1) {
-		product *= colorAmount(jsstr.Trim(m[1]), 1)
+		product *= csscolor.Amount(jsstr.Trim(m[1]), 1)
 	}
 	return product
 }
