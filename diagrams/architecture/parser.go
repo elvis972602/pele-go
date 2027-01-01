@@ -144,6 +144,9 @@ var (
 
 func labelValue(text string) string {
 	result := jsstr.Trim(text[1 : len(text)-1])
+	if result == `"` || result == `'` {
+		return ""
+	}
 	if (strings.HasPrefix(result, `"`) && strings.HasSuffix(result, `"`)) ||
 		(strings.HasPrefix(result, `'`) && strings.HasSuffix(result, `'`)) {
 		result = result[1 : len(result)-1]
