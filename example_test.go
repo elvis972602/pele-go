@@ -69,6 +69,24 @@ func ExampleRenderScene() {
 	// hit: B
 }
 
+// This example sets colors for an SVG that is used as an image. The image uses the
+// dark theme if the color scheme of the page is dark.
+func ExampleTheme() {
+	light := pele.LightTheme()
+	light.Accent = "#205ea6"
+	result, err := pele.Render("flowchart LR\n  A --> B", pele.Options{
+		Theme:     light,
+		DarkTheme: pele.DarkTheme(),
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(strings.Contains(result.SVG, "@media (prefers-color-scheme:dark)"))
+	// Output:
+	// true
+}
+
 // This example uses a registry that only supports pie charts.
 func ExampleNewRegistry() {
 	opts := pele.Options{Registry: pele.NewRegistry(pie.Diagram)}

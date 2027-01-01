@@ -6,9 +6,12 @@ Notable changes to this project are documented in this file. The format is based
 
 ### Added
 
+- `Options.Theme` and `Options.DarkTheme` set the colors of a diagram in Go, including for SVG that is used as an image. `Options.Colors` and `Options.ThemePlacement` select how they are written.
+- `ColorValues`, for software without support for CSS variables.
 - `Registry`, `NewRegistry`, `DefaultRegistry` and `Options.Registry`, for sets of diagram types that are independent of the default registry. `DetectType`, `Supports` and `DiagnoseRender` accept options.
 - Package `diagrams`, which lists the built-in diagram types.
 - Module `fontmeasure`, which measures text with TrueType and OpenType fonts.
+- `Scene.Fill`, the initial fill of a scene.
 
 ### Fixed
 

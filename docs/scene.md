@@ -16,13 +16,15 @@ Draw `Scene.Root` in order. For each node:
 2. Combine `Paint` with that of the parent. An empty string, a negative opacity or stroke width, and a font size of zero mean that the value is inherited.
 3. Draw the shape or text, or the children.
 
-The initial values are a fill of `var(--_fg)`, no stroke, a stroke width of 1, and the fonts and font size of the scene. `Opacity` applies to a node and its children and is not inherited.
+The initial values are a fill of `Scene.Fill`, no stroke, a stroke width of 1, and the fonts and font size of the scene. `Opacity` applies to a node and its children and is not inherited.
 
 A text node consists of spans. A span with `HasX` or `HasY` starts at a new position. Other spans continue the line. `TextAnchor` applies to the whole line.
 
 ## Theme
 
-Colors, font weights and fonts can refer to CSS variables, such as `var(--_fg)` or `var(--pele-series-1,#4c78a8)`. The renderer replaces them with the values of its theme. Names that start with `--_` have a public counterpart:
+If `Options.Theme` is set, the scene contains the values of the theme. `Scene.Fill` is then the initial fill, and rectangles have the corner radius of the theme. `Options.DarkTheme` is ignored: to draw a dark diagram, use it as `Theme`.
+
+Without a theme, colors, font weights and fonts can refer to CSS variables, such as `var(--_fg)` or `var(--pele-series-1,#4c78a8)`. The renderer replaces them with the values of its theme. Names that start with `--_` have a public counterpart:
 
 | Variable | Counterpart | Default |
 | --- | --- | --- |
@@ -49,4 +51,4 @@ Rectangles with `Paint.ThemeRadius` use the corner radius `--pele-radius`, which
 
 - Parse once with `pele.Parse` and call `pele.RenderParsedScene` for each width or theme. A parsed diagram can be rendered by several goroutines at once.
 - Use `RenderScene` instead of `Result.Scene`, which decodes the SVG.
-- With `Options.Icons` or `Options.Math`, and for custom diagram types that return only SVG, `RenderScene` also decodes the SVG.
+- With `Options.Theme`, `Options.Icons` or `Options.Math`, and for custom diagram types that return only SVG, `RenderScene` also decodes the SVG.

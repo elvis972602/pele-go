@@ -82,6 +82,12 @@ type (
 	MathMarkup = core.MathMarkup
 	// Registry is a set of diagram types.
 	Registry = core.Registry
+	// Theme contains the colors and other styles of a diagram.
+	Theme = core.Theme
+	// ColorFormat selects how the elements of an SVG specify their colors.
+	ColorFormat = core.ColorFormat
+	// ThemePlacement selects where the variables of a theme are set in an SVG.
+	ThemePlacement = core.ThemePlacement
 	// Diagram implements a diagram type.
 	Diagram = core.Diagram
 	// ParseInput is the input of Diagram.Parse.
@@ -118,6 +124,18 @@ const (
 	MonospaceAttributes = core.MonospaceAttributes // entity attributes
 	MonospaceFiles      = core.MonospaceFiles      // names in tree views
 	MonospaceMessages   = core.MonospaceMessages   // sequence diagram messages
+)
+
+// Values for Options.Colors.
+const (
+	ColorVariables = core.ColorVariables // references to CSS variables
+	ColorValues    = core.ColorValues    // literal values
+)
+
+// Values for Options.ThemePlacement.
+const (
+	ThemeAttribute  = core.ThemeAttribute  // style attribute of the root element
+	ThemeStylesheet = core.ThemeStylesheet // style element in the SVG
 )
 
 // Built-in diagram types.
@@ -182,6 +200,13 @@ func (r Result) Scene() (*scene.Scene, error) {
 // MetricsMeasurer is the default TextMeasurer. It uses the character widths of
 // Arial and does not depend on installed fonts.
 var MetricsMeasurer TextMeasurer = text.MetricsMeasurer
+
+// LightTheme returns a theme with the default values of all fields.
+func LightTheme() *Theme { return core.LightTheme() }
+
+// DarkTheme returns a theme for dark pages. Fields that do not differ from the
+// defaults are empty.
+func DarkTheme() *Theme { return core.DarkTheme() }
 
 // NewConfig returns an empty Config.
 func NewConfig() Config { return core.NewConfig() }
@@ -275,7 +300,8 @@ func RenderScene(src string, opts ...Options) (*scene.Scene, error) {
 	return RenderParsedScene(parsed, opts...)
 }
 
-// RenderParsedScene renders a parsed diagram to a scene.
+// RenderParsedScene renders a parsed diagram to a scene. If Options.Theme is set,
+// the colors in the scene are written as with ColorValues.
 func RenderParsedScene(parsed *Parsed, opts ...Options) (*scene.Scene, error) {
 	r, err := engine.RenderDrawing(parsed, first(opts))
 	if err != nil || r.Scene != nil {

@@ -74,6 +74,19 @@ type Options struct {
 	// FontSize is the font size in pixels. The default is 16.
 	FontSize float64
 
+	// Theme sets the colors of the diagram. The default is to use the CSS variables
+	// of the page, which are not available to an SVG that is used as an image.
+	Theme *Theme
+	// DarkTheme overrides Theme if the preferred color scheme is dark. It requires
+	// ThemeStylesheet, and is ignored by ColorValues and in scenes.
+	DarkTheme *Theme
+	// Colors selects how colors are written. The default is ColorVariables.
+	Colors ColorFormat
+	// ThemePlacement selects where the variables of a theme are set. The default is
+	// ThemeStylesheet if DarkTheme is set, and ThemeAttribute otherwise. It is
+	// ignored by ColorValues.
+	ThemePlacement ThemePlacement
+
 	// IDPrefix is the prefix of element IDs in the SVG. Set it to a different
 	// value for each diagram on a page. The default is "pele".
 	IDPrefix string

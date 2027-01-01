@@ -147,7 +147,16 @@ go run github.com/elvis972602/pele-go/examples/svg@latest diagram.mmd > diagram.
 }
 ```
 
-變數和 class 名稱與 Pele 相同，完整列表請見 Pele 的[主題文件](https://pele.run/theming)。SVG 當成圖片使用時，不會繼承網頁的變數，這時可以把樣式表嵌入 SVG，做法請見 [`examples/svg`](examples/svg)。不支援 CSS 變數的軟體無法正確顯示顏色。
+SVG 當成圖片使用時，不會繼承網頁的變數，這時可以在 Go 裡設定顏色。同時設定兩個主題時，圖片會跟隨網頁的淺色或深色模式：
+
+```go
+result, err := pele.Render(src, pele.Options{
+	Theme:     &pele.Theme{Background: "#fffcf0", Foreground: "#100f0f"},
+	DarkTheme: pele.DarkTheme(),
+})
+```
+
+軟體不支援 CSS 變數時，請把 `Options.Colors` 設為 `pele.ColorValues`。所有變數和選項請見 [Theming](docs/theming.md)（英文）。
 
 佈局之前會先測量文字寬度，預設使用 Arial 的字元寬度。使用其他字型時，請設定 `Options.FontFamily` 和 `Options.Measurer`。獨立的模組 [`fontmeasure`](fontmeasure) 可以測量 TrueType 和 OpenType 字型。
 
@@ -194,7 +203,7 @@ pele.Register(&d)
 - 在 Go 會合併乘加運算（FMA）的平台上，例如 arm64，捨入結果在極少數情況下可能不同，通常相差 0.01 像素。
 - 不包含 Pele 的瀏覽器功能，例如 `mount` 和縮放。
 
-以下是 Pele 沒有的功能：scene、容錯解析、自訂圖表類型，以及兩個預設關閉的流程圖佈局選項：
+以下是 Pele 沒有的功能：scene、容錯解析、在 Go 裡設定主題、自訂圖表類型，以及兩個預設關閉的流程圖佈局選項：
 
 - `Options.EnhancedLayout` 會嘗試不同的節點順序以減少邊的交叉，並分開重疊的邊標籤。
 - `Options.Orthogonal` 以圓角的直角折線繪製邊，圖表有指定曲線時除外。

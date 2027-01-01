@@ -164,6 +164,21 @@ func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
 	if lightColors()[name] {
 		return 1, 1, true
 	}
+	r, g, b, alpha, ok := parseComponents(value)
+	lum = luminance(r, g, b)
+	if !ok || math.IsNaN(lum) {
+		return 0, 0, false
+	}
+	return lum, alpha, true
+}
+
+// ParseColor returns the components of a hexadecimal, rgb() or hsl() color, from 0
+// to 1. It does not support color names.
+func ParseColor(raw string) (r, g, b, alpha float64, ok bool) {
+	return parseComponents(strings.ToLower(jsstr.Trim(raw)))
+}
+
+func parseComponents(value string) (r, g, b, alpha float64, ok bool) {
 	if reHexColor.MatchString(value) {
 		digits := value[1:]
 		if len(digits) < 6 {
@@ -182,22 +197,21 @@ func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
 		if len(digits) == 8 {
 			a = hexCh(3)
 		}
-		return luminance(hexCh(0), hexCh(1), hexCh(2)), a, true
+		return hexCh(0), hexCh(1), hexCh(2), a, true
 	}
 	fn := reColorFunc.FindStringSubmatch(value)
 	if fn == nil {
-		return 0, 0, false
+		return 0, 0, 0, 0, false
 	}
 	hsl := strings.HasPrefix(fn[1], "hsl")
 	list := colorArgs(fn[2], hsl)
 	if list == nil {
-		return 0, 0, false
+		return 0, 0, 0, 0, false
 	}
 	a := 1.0
 	if len(list) == 4 {
 		a = colorAmount(list[3], 1)
 	}
-	var r, g, b float64
 	if !hsl {
 		r = colorAmount(list[0], 255)
 		g = colorAmount(list[1], 255)
@@ -213,11 +227,7 @@ func parseColorLumAlpha(raw string) (lum, alpha float64, ok bool) {
 		}
 		r, g, b = ch(0), ch(8), ch(4)
 	}
-	lum = luminance(r, g, b)
-	if math.IsNaN(lum + a) {
-		return 0, 0, false
-	}
-	return lum, a, true
+	return r, g, b, a, !math.IsNaN(r + g + b + a)
 }
 
 func shapeOpacity(shape string) float64 {

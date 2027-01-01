@@ -179,7 +179,16 @@ Colors and fonts are CSS variables. Set them on the SVG or on any element around
 }
 ```
 
-The variables and class names are the same as in Pele and are listed in its [theming documentation](https://pele.run/theming). An SVG that is used as an image cannot inherit variables from the page. [`examples/svg`](examples/svg) shows how to embed a stylesheet for that case. Software without support for CSS variables does not display the colors correctly.
+An SVG that is used as an image cannot inherit variables from the page. Set the colors in Go instead. With two themes, the image follows the color scheme of the page:
+
+```go
+result, err := pele.Render(src, pele.Options{
+	Theme:     &pele.Theme{Background: "#fffcf0", Foreground: "#100f0f"},
+	DarkTheme: pele.DarkTheme(),
+})
+```
+
+For software without support for CSS variables, set `Options.Colors` to `pele.ColorValues`. See [Theming](docs/theming.md) for all variables and options.
 
 Labels are measured before layout. The default measurer uses the character widths of Arial. For other fonts, set `Options.FontFamily` and `Options.Measurer`. The separate module [`fontmeasure`](fontmeasure) provides a measurer for TrueType and OpenType fonts.
 
@@ -226,7 +235,7 @@ The SVG is tested to be identical to that of Pele 1.13.0 for the 522 examples in
 - On platforms where Go uses fused multiply-add instructions, such as arm64, rounding can differ in rare cases, usually by 0.01 pixels.
 - The browser features of Pele, such as `mount` and zooming, are not included.
 
-The following are additions to Pele: scenes, tolerant parsing, new diagram types, and two layout options for flowcharts, which are off by default:
+The following are additions to Pele: scenes, tolerant parsing, themes in Go, new diagram types, and two layout options for flowcharts, which are off by default:
 
 - `Options.EnhancedLayout` tries other node orders to reduce edge crossings, and separates overlapping edge labels.
 - `Options.Orthogonal` draws edges as rounded steps, unless the diagram specifies a curve.

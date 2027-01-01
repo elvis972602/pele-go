@@ -12,18 +12,20 @@ Without a file, the command reads standard input. If the diagram is invalid, it 
 
 | Flag | Description |
 | --- | --- |
+| `-theme name` | Theme of the SVG: `light`, `dark`, or `auto` to select one by the color scheme of the page |
+| `-values` | Write colors without CSS variables, for software that does not support them |
 | `-css file` | Embed a stylesheet in the SVG |
 | `-width px` | Available width. Wide diagrams use a narrower layout if possible |
 
 ## Themes
 
-An SVG that is displayed with `<img>`, or opened as a file, does not inherit CSS variables from a page. Use `-css` to embed them:
+An SVG that is displayed with `<img>`, or opened as a file, does not inherit CSS variables from a page. Use `-theme` to set the colors:
 
 ```sh
-go run ./examples/svg -css examples/diagrams/dark.css examples/diagrams/overview.mmd > overview-dark.svg
+go run ./examples/svg -theme dark examples/diagrams/overview.mmd > overview-dark.svg
 ```
 
-The stylesheet is inserted as is, so only use trusted files.
+Use `-css` for a stylesheet with other variables or rules, such as [`dark.css`](../diagrams/dark.css). It is inserted as is, so only use trusted files.
 
 The images in the main README were created with this command. Run the following from the root of the repository to update them:
 
@@ -31,6 +33,6 @@ The images in the main README were created with this command. Run the following 
 for f in examples/diagrams/*.mmd; do
   name=$(basename "$f" .mmd)
   go run ./examples/svg "$f" > "docs/images/$name-light.svg"
-  go run ./examples/svg -css examples/diagrams/dark.css "$f" > "docs/images/$name-dark.svg"
+  go run ./examples/svg -theme dark "$f" > "docs/images/$name-dark.svg"
 done
 ```

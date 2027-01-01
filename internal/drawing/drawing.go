@@ -23,7 +23,10 @@ var (
 // responsive layout. style is the unescaped CSS on the document root.
 func New(style, title, description string) *scene.Scene {
 	sc := &scene.Scene{FontSize: 16, Clips: make(map[string][]*scene.Node), AccTitle: title, AccDescr: description}
-	rootAttrs(sc, []xml.Attr{{Name: xml.Name{Local: "style"}, Value: style}})
+	rootAttrs(sc, []xml.Attr{
+		{Name: xml.Name{Local: "fill"}, Value: "var(--_fg)"},
+		{Name: xml.Name{Local: "style"}, Value: style},
+	})
 	return sc
 }
 

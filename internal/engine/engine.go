@@ -17,6 +17,7 @@ import (
 	"github.com/elvis972602/pele-go/internal/srcpos"
 	"github.com/elvis972602/pele-go/internal/svg"
 	"github.com/elvis972602/pele-go/internal/text"
+	"github.com/elvis972602/pele-go/internal/theme"
 	"github.com/elvis972602/pele-go/internal/types"
 	"github.com/elvis972602/pele-go/scene"
 )
@@ -176,8 +177,14 @@ func RenderModel(pm *core.Parsed, opts core.Options) (RenderResult, error) {
 }
 
 // RenderDrawing renders pm and requests a scene. Scene is nil in the result if
-// the renderer did not return one or modified the SVG afterwards.
+// the renderer did not return one or the SVG was modified afterwards, for example
+// by a theme.
 func RenderDrawing(pm *core.Parsed, opts core.Options) (RenderResult, error) {
+	if opts.Theme != nil {
+		// A scene has no stylesheet that could define the variables.
+		opts.Colors = core.ColorValues
+	}
+	opts.DarkTheme, opts.ThemePlacement = nil, ""
 	r, err := renderModel(pm, opts, true)
 	if err != nil || r.Scene == nil {
 		return r, err
@@ -199,6 +206,10 @@ func renderModel(pm *core.Parsed, opts core.Options, wantScene bool) (RenderResu
 	if diagram == nil {
 		return RenderResult{}, perr.New("RenderModel requires a non-nil Parsed that Parse returned.", core.ErrSemantic)
 	}
+	style, err := theme.New(opts)
+	if err != nil {
+		return RenderResult{}, err
+	}
 	responsive := builtin.Responsive(diagram, pm.Config, opts)
 	opts.Responsive = &responsive
 	if opts.Measurer == nil {
@@ -211,7 +222,7 @@ func renderModel(pm *core.Parsed, opts core.Options, wantScene bool) (RenderResu
 		Config:  pm.Config,
 		Options: opts,
 		Palette: svg.BuildPalette(pm.Type, pm.Config),
-	}, &draw.State{WantScene: wantScene})
+	}, &draw.State{WantScene: wantScene && style.IsZero()})
 	var rendered core.Rendered
 	renderErr := perr.Recover(func() error {
 		var e error
@@ -221,6 +232,7 @@ func renderModel(pm *core.Parsed, opts core.Options, wantScene bool) (RenderResu
 	if renderErr != nil {
 		return RenderResult{}, tagError(types.Detected{Type: pm.Type, MermaidType: pm.MermaidType}, renderErr)
 	}
+	rendered.SVG = style.Apply(rendered.SVG)
 	outLimit := opts.OutputLimit
 	if outLimit <= 0 {
 		outLimit = DefaultOutputLimit

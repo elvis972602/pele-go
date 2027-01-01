@@ -282,6 +282,7 @@ type Scene struct {
 	MermaidType    string
 	Width          float64
 	Height         float64
+	Fill           string
 	FontSize       float64
 	FontFamily     string
 	FontFamilyMono string

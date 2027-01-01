@@ -147,7 +147,16 @@ go run github.com/elvis972602/pele-go/examples/svg@latest diagram.mmd > diagram.
 }
 ```
 
-变量和 class 名称与 Pele 相同，完整列表请参见 Pele 的[主题文档](https://pele.run/theming)。SVG 作为图片使用时，不会继承网页的变量，此时可以把样式表嵌入 SVG，做法请参见 [`examples/svg`](examples/svg)。不支持 CSS 变量的软件无法正确显示颜色。
+SVG 作为图片使用时，不会继承网页的变量，此时可以在 Go 中设置颜色。同时设置两个主题时，图片会跟随网页的浅色或深色模式：
+
+```go
+result, err := pele.Render(src, pele.Options{
+	Theme:     &pele.Theme{Background: "#fffcf0", Foreground: "#100f0f"},
+	DarkTheme: pele.DarkTheme(),
+})
+```
+
+软件不支持 CSS 变量时，请把 `Options.Colors` 设为 `pele.ColorValues`。所有变量和选项请参见 [Theming](docs/theming.md)（英文）。
 
 布局之前会先测量文本宽度，默认使用 Arial 的字符宽度。使用其他字体时，请设置 `Options.FontFamily` 和 `Options.Measurer`。独立的模块 [`fontmeasure`](fontmeasure) 可以测量 TrueType 和 OpenType 字体。
 
@@ -194,7 +203,7 @@ pele.Register(&d)
 - 在 Go 会合并乘加运算（FMA）的平台上，例如 arm64，舍入结果在极少数情况下可能不同，通常相差 0.01 像素。
 - 不包含 Pele 的浏览器功能，例如 `mount` 和缩放。
 
-以下是 Pele 没有的功能：scene、容错解析、自定义图表类型，以及两个默认关闭的流程图布局选项：
+以下是 Pele 没有的功能：scene、容错解析、在 Go 中设置主题、自定义图表类型，以及两个默认关闭的流程图布局选项：
 
 - `Options.EnhancedLayout` 会尝试不同的节点顺序以减少边的交叉，并分开重叠的边标签。
 - `Options.Orthogonal` 以圆角的直角折线绘制边，图表指定了曲线时除外。

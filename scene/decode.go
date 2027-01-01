@@ -183,6 +183,8 @@ func attrVal(attrs []xml.Attr, name string) string {
 func parseRootAttrs(sc *Scene, attrs []xml.Attr) {
 	for _, a := range attrs {
 		switch a.Name.Local {
+		case "fill":
+			sc.Fill = a.Value
 		case "width":
 			if v, err := strconv.ParseFloat(a.Value, 64); err == nil && sc.Width == 0 {
 				sc.Width = v

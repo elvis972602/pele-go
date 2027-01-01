@@ -13,6 +13,7 @@ pele-go renders Mermaid diagrams to SVG. It is a Go port of [Pele](https://githu
 - `internal/engine/`: registration, parsing and rendering.
 - `internal/layout/`, `internal/svg/`, `internal/text/`: shared layout, SVG output and text measurement.
 - `internal/jsstr/`, `internal/jsmath/`: JavaScript string, number and regular expression semantics.
+- `internal/theme/`: applies `Options.Theme` to rendered SVG. It is not ported from Pele.
 - `internal/difftest/`: comparison with a checkout of Pele.
 - `testdata/`: expected results generated with Pele.
 
