@@ -33,9 +33,9 @@
           <button type="button" data-view="css" aria-pressed="false">CSS</button>
         </div>
         <span class="space"></span>
-        <button id="examples" type="button" data-for="mermaid" aria-haspopup="menu" popovertarget="menu">
+        <button id="examples" type="button" data-for="mermaid" aria-label="Load example" title="Load example" aria-haspopup="menu" popovertarget="menu">
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.25V2.75H9l3.5 3.5v7ZM9 2.75v3.5h3.5"/></svg>
-          Load example
+          <span>Load example</span>
         </button>
         <button id="reset" type="button" data-for="css" aria-label="Reset CSS" disabled>
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v3.25h3.25M3.2 6.25A5.25 5.25 0 1 1 2.75 8.5"/></svg>
@@ -60,6 +60,8 @@
       </div>
     </section>
 
+    <div id="divider" role="separator" aria-orientation="vertical" aria-label="Resize panels" aria-controls="input output" title="Drag to resize, double-click to reset" tabindex="0"></div>
+
     <section id="output" class="panel" aria-label="Output" data-view="diagram">
       <div class="toolbar">
         <h2>Output</h2>
@@ -68,9 +70,19 @@
           <button type="button" data-view="svg" aria-pressed="false">SVG</button>
         </div>
         <span class="space"></span>
-        <button id="actual" type="button" data-for="diagram" aria-label="Actual size" aria-pressed="false">
+        <button id="zoom-out" class="icon-only" type="button" data-for="diagram" aria-label="Zoom out" title="Zoom out (−)" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+        </button>
+        <button id="zoom-in" class="icon-only" type="button" data-for="diagram" aria-label="Zoom in" title="Zoom in (+)" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+        </button>
+        <button id="actual" type="button" data-for="diagram" aria-label="Actual size" title="Actual size (1)" disabled>
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.75h3.75V6.5M13 3 9.25 6.75M6.5 13.25H2.75V9.5M3 13l3.75-3.75"/></svg>
           <span>Actual size</span>
+        </button>
+        <button id="fit" type="button" data-for="diagram" aria-label="Fit to view" title="Fit to view (0)" disabled>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 6V2.75H6M10 2.75h3.25V6M13.25 10v3.25H10M6 13.25H2.75V10"/></svg>
+          <span>Fit</span>
         </button>
         <button id="copy" type="button" data-for="svg" aria-label="Copy SVG" title="Copy the SVG as returned by pele-go, without added line breaks" disabled>
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 6h7.25v7.25H6ZM3.75 10h-1V2.75H10v1"/></svg>
@@ -88,6 +100,7 @@
       <div class="status">
         <span id="size"></span>
         <span id="time"></span>
+        <span id="zoom" data-for="diagram"></span>
       </div>
     </section>
   </main>

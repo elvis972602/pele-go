@@ -29,6 +29,8 @@ Then open <http://localhost:8080>. Any web server that sends `.wasm` files as `a
 | `main.go` | Defines the JavaScript function `peleRender`, which calls `pele.ParseTolerant` and `pele.RenderParsed` |
 | `web/worker.js` | Runs `pele.wasm` in a web worker |
 | `web/app.js` | Preview, examples, links and download |
+| `web/canvas.js` | Pan and zoom canvas for the diagram preview |
+| `web/split.js` | Resizable split divider between panels |
 | `web/editor.js`, `web/highlight.js` | Text editor and syntax highlighting |
 | `web/diagram.css` | Default text of the CSS tab |
 | `web/theme.js`, `web/style.css` | Theme and layout of the page |

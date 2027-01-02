@@ -9,6 +9,7 @@
   --strong-line: #cecdc3;
   --text: #100f0f;
   --muted: #6f6e69;
+  --dot: #6f6e6966;
   --faint: #b7b5ac;
   --accent: #24837b;
   --error: #af3029;
@@ -35,6 +36,7 @@
   --strong-line: #403e3c;
   --text: #cecdc3;
   --muted: #878580;
+  --dot: #87858066;
   --faint: #575653;
   --accent: #3aa99f;
   --error: #e8705f;
@@ -205,7 +207,8 @@ button:disabled {
   cursor: default;
 }
 
-#theme {
+#theme,
+.icon-only {
   width: 30px;
   padding: 0;
   justify-content: center;
@@ -261,14 +264,65 @@ button[aria-pressed="true"] {
 /* Panels */
 
 main {
+  --split: 0.454545;
+  --divider: 8px;
+  --min-panel: min(320px, 40%);
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 8px;
+  grid-template-columns:
+    clamp(
+      var(--min-panel),
+      calc((100% - var(--divider)) * var(--split)),
+      calc(100% - var(--divider) - var(--min-panel))
+    )
+    var(--divider)
+    minmax(0, 1fr);
   min-height: 0;
 }
 
+#divider {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+
+/* Slightly wider hit target without changing the visual gap. */
+#divider::before {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  z-index: 2;
+}
+
+#divider::after {
+  content: "";
+  position: absolute;
+  inset: 50% 2px auto;
+  height: 36px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  background: transparent;
+  transition: background-color 0.12s, height 0.12s;
+}
+
+#divider:hover::after {
+  background: var(--strong-line);
+}
+
+#divider:focus-visible::after,
+#divider[data-dragging]::after {
+  height: 56px;
+  background: var(--accent);
+}
+
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
 .panel {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -315,6 +369,12 @@ main {
   font-size: 12px;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
+}
+
+#size,
+#time,
+#zoom {
+  white-space: nowrap;
 }
 
 #time strong {
@@ -495,17 +555,31 @@ main {
 
 /* The containment keeps the CSS of the diagram inside the preview. */
 #preview {
-  display: grid;
+  position: relative;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   contain: paint;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+#preview[data-dragging] {
+  cursor: grabbing;
+}
+
+#preview[data-empty] {
+  cursor: default;
 }
 
 #diagram {
-  display: flex;
-  padding: 24px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
 }
 
 #preview:focus-visible,
@@ -513,21 +587,54 @@ main {
   outline-offset: -2px;
 }
 
-#preview.outdated,
+#preview.outdated #diagram,
 #markup.outdated {
   opacity: 0.35;
 }
 
-/* In narrow panels, the labels of buttons with an icon are hidden, except for the
+/* In narrow panels, the heading and button labels are hidden, except for the
    result of copying. */
-@media (max-width: 1080px) {
-  .toolbar h2,
-  .toolbar button:not(.done) .icon + span {
+@container (max-width: 590px) {
+  #output .toolbar h2 {
     display: none;
   }
 
-  .toolbar {
+  #output .toolbar {
     padding-left: 10px;
+  }
+}
+
+@container (max-width: 500px) {
+  #input .toolbar h2 {
+    display: none;
+  }
+
+  #input .toolbar {
+    padding-left: 10px;
+  }
+}
+
+@container (max-width: 520px) {
+  #output .toolbar button:not(.done) .icon + span {
+    display: none;
+  }
+
+  #output .toolbar button:not(.done):has(.icon + span) {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@container (max-width: 440px) {
+  #input .toolbar button:not(.done) .icon + span {
+    display: none;
+  }
+
+  #input .toolbar button:not(.done):has(.icon + span) {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
   }
 }
 
@@ -540,16 +647,17 @@ main {
   main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 46dvh minmax(46dvh, auto);
+    gap: 8px;
+  }
+
+  #divider {
+    display: none;
   }
 
   /* Safari zooms in on text fields with a smaller font. */
   .code pre,
   .code textarea {
     font-size: 16px;
-  }
-
-  #diagram {
-    padding: 16px;
   }
 }
 

@@ -1,5 +1,7 @@
+import { Canvas } from "./canvas.js";
 import { Editor } from "./editor.js";
 import { Highlighter, css as cssLanguage, mermaid, svg as svgLanguage } from "./highlight.js";
+import { setupSplit } from "./split.js";
 
 // A diagram that takes longer than this is stopped, in milliseconds.
 const timeLimit = 10_000;
@@ -13,6 +15,8 @@ const status = element("status");
 
 const source = new Editor(element("source"), mermaid, sourceChanged);
 const css = new Editor(element("css"), cssLanguage, cssChanged);
+
+setupSplit(document.querySelector("main"), element("divider"));
 
 let current = null; // the last result, if it contains a diagram without problems
 
@@ -87,16 +91,27 @@ function renderNext() {
 //
 // The diagram is in a shadow tree, so that its CSS does not affect the page.
 
-const diagram = element("diagram").attachShadow({ mode: "open" });
+const stage = element("diagram");
+const diagram = stage.attachShadow({ mode: "open" });
 const layoutSheet = new CSSStyleSheet();
 layoutSheet.replaceSync(
-  "svg { flex: none; margin: auto } :host(.actual) svg { max-width: none !important }",
+  "svg { display: block; max-width: none !important; width: var(--canvas-width) !important; height: var(--canvas-height) !important; } a { cursor: pointer; }",
 );
 const diagramSheet = new CSSStyleSheet();
 diagram.adoptedStyleSheets = [layoutSheet, diagramSheet];
 
+const canvas = new Canvas(preview, stage, ({ scale, minScale, maxScale, empty }) => {
+  element("zoom").textContent = empty ? "" : `${Math.round(scale * 100)}%`;
+  element("zoom-out").disabled = empty || scale <= minScale + 1e-6;
+  element("zoom-in").disabled = empty || scale >= maxScale - 1e-6;
+  element("actual").disabled = empty;
+  element("fit").disabled = empty;
+});
+
 const markupRows = new Highlighter(markup.querySelector("pre"), svgLanguage);
 let displayed = ""; // the SVG of the preview
+let lastType = null;
+let fitNext = true;
 
 function show(result) {
   if (!source.value.trim()) {
@@ -115,7 +130,7 @@ function show(result) {
     showOutdated();
     setStatus("invalid", problems);
   } else {
-    showSVG(result.svg);
+    showSVG(result.svg, result.width, result.height, result.type);
     element("size").textContent = `${result.width} × ${result.height}`;
     if (count === 0) {
       setStatus("valid", `Valid ${result.type}`);
@@ -128,12 +143,22 @@ function show(result) {
   element("time").replaceChildren("Rendered in ", time);
 }
 
-function showSVG(svg) {
+function showSVG(svg, width = 0, height = 0, type = null) {
   displayed = svg;
   // pele-go escapes the text of the diagram and filters links and styles.
   diagram.innerHTML = svg;
   for (const link of diagram.querySelectorAll("a")) {
     link.setAttribute("target", "_blank");
+  }
+  if (svg) {
+    const shouldFit = fitNext || type !== lastType;
+    fitNext = false;
+    lastType = type;
+    canvas.setSize(width, height, { fit: shouldFit });
+  } else {
+    fitNext = true;
+    lastType = null;
+    canvas.clear();
   }
   preview.classList.remove("outdated");
   markup.classList.remove("outdated");
@@ -325,6 +350,7 @@ async function loadExample(name) {
     const text = await fetchText(`examples/${name}.mmd`);
     // Another example was selected, or text was entered.
     if (change === changes) {
+      fitNext = true;
       setSource(text);
     }
   } catch (error) {
@@ -410,6 +436,7 @@ element("copy").addEventListener("click", ({ currentTarget }) => {
 addEventListener("hashchange", () => {
   const link = readAddress();
   if (link.source !== null) {
+    fitNext = true;
     setCSS(link.css ?? defaultCSS);
     setSource(link.source);
   }
@@ -442,6 +469,9 @@ function selectView(panel, view) {
   for (const button of panel.querySelectorAll(".tabs button")) {
     button.setAttribute("aria-pressed", button.dataset.view === view);
   }
+  if (panel.id === "output" && view === "diagram") {
+    canvas.refresh();
+  }
 }
 
 for (const button of document.querySelectorAll(".tabs button")) {
@@ -451,9 +481,10 @@ for (const button of document.querySelectorAll(".tabs button")) {
   });
 }
 
-element("actual").addEventListener("click", ({ currentTarget }) => {
-  currentTarget.setAttribute("aria-pressed", element("diagram").classList.toggle("actual"));
-});
+element("zoom-out").addEventListener("click", () => canvas.zoomOut());
+element("zoom-in").addEventListener("click", () => canvas.zoomIn());
+element("actual").addEventListener("click", () => canvas.actualSize());
+element("fit").addEventListener("click", () => canvas.fit());
 
 element("theme").addEventListener("click", () => toggleTheme());
 
